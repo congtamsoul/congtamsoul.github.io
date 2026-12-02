@@ -22,9 +22,9 @@ summary: "Tạo lớp AI Gateway để n8n nhận JSON ổn định từ Ollama,
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-6-ollama-ai-gateway.html
 ---
-Gọi Ollama trực tiếp từ từng HTTP Request node có vẻ nhanh, nhưng sau vài workflow bạn sẽ có nhiều prompt, timeout và kiểu JSON khác nhau. Khi đổi model, mọi workflow cùng phải sửa. AI Gateway giải quyết việc này bằng một API nội bộ duy nhất: n8n chỉ gửi `task + source`, còn Gateway chịu trách nhiệm prompt, model, schema và lỗi.
+Gọi thẳng Ollama từ từng HTTP Request node có vẻ đơn giản lúc đầu. Nhưng khi có thêm workflow, bạn sẽ phải quản lý nhiều prompt, timeout và định dạng JSON khác nhau; đổi model cũng đồng nghĩa sửa từng workflow. AI Gateway gom phần này vào một API nội bộ: n8n gửi `task + source`, còn Gateway quản lý prompt, model, schema và lỗi.
 
-**Tóm tắt nhanh:** Ollama chạy trên Windows host; AI Gateway chạy trong Docker và gọi `host.docker.internal:11434`. Gateway yêu cầu structured output theo JSON Schema, parse/validate kết quả và không public port ra Internet. `LLM_PROVIDER`, `OLLAMA_MODEL` và `OLLAMA_BASE_URL` là ba khái niệm khác nhau.
+**Tóm tắt nhanh:** Ollama chạy trên Windows host; AI Gateway chạy trong Docker và kết nối tới `host.docker.internal:11434`. Gateway yêu cầu output theo JSON Schema, parse rồi kiểm tra kết quả, đồng thời không public port ra Internet. Lưu ý `LLM_PROVIDER`, `OLLAMA_MODEL` và `OLLAMA_BASE_URL` là ba cấu hình khác nhau.
 
 **Series 10 bài:**
 
@@ -45,7 +45,7 @@ Gọi Ollama trực tiếp từ từng HTTP Request node có vẻ nhanh, nhưng 
 - `OLLAMA_MODEL=qwen2.5:7b`: model cụ thể adapter gọi.
 - `OLLAMA_BASE_URL=http://host.docker.internal:11434`: địa chỉ Ollama từ container.
 
-Đừng dùng `LLM_MODEL=mock` như một fallback mơ hồ. Production phải log rõ provider/model đã tạo generation. Nếu dùng mock để test, generation phải được đánh dấu `provider=mock` và không được publish.
+Đừng dùng `LLM_MODEL=mock` làm fallback không rõ ràng. Khi chạy production, log cần cho biết provider và model nào đã tạo generation. Nếu dùng mock để test, hãy đánh dấu generation là `provider=mock` và chặn không cho publish.
 
 Model local có các giới hạn:
 
@@ -55,7 +55,7 @@ Model local có các giới hạn:
 - model có thể làm theo chỉ dẫn độc hại nằm trong bài nguồn;
 - tiếng Việt cần prompt và ví dụ rõ ràng.
 
-Vì vậy Gateway phải giới hạn kích thước nguồn, tách system instruction khỏi untrusted source, dùng schema và validate lại.
+Vì những giới hạn đó, Gateway cần giới hạn độ dài nội dung nguồn, tách chỉ dẫn hệ thống khỏi dữ liệu chưa tin cậy, áp dụng schema rồi kiểm tra lại output.
 
 ## Kiểm tra Ollama trước khi viết Gateway
 
@@ -266,7 +266,7 @@ server.listen(PORT, '0.0.0.0', () => {
 });
 ```
 
-Đây là reference implementation tối thiểu, chưa thay thế test suite production. Nó cố ý không log prompt/source và không trả stack trace cho client.
+Đây là bản triển khai tham khảo tối giản, chưa thay thế bộ test cần có cho production. Gateway không ghi prompt hay nội dung nguồn vào log, cũng không gửi stack trace về client.
 
 Tạo `services/ai-gateway/Dockerfile`:
 
@@ -398,7 +398,7 @@ git commit -m "feat: add ollama ai gateway"
 
 ## Kết luận và bước tiếp theo
 
-AI Gateway giúp workflow không phụ thuộc cấu trúc API của một model cụ thể. n8n chỉ biết contract `/v1/generate`; việc đổi model, prompt, schema hay timeout nằm trong một service có thể test và rollback. Structured output giảm lỗi nhưng không loại bỏ nhu cầu validation và approval.
+AI Gateway tạo một điểm tiếp nhận rõ ràng cho n8n, thay vì để từng workflow phụ thuộc vào cách Ollama trả dữ liệu. n8n chỉ gọi `/v1/generate`; model, prompt, schema và timeout nằm trong một service để bạn có thể kiểm tra hoặc rollback khi cần. Output có đúng JSON hay chưa chỉ là một phần. Nội dung vẫn cần qua validation và bước duyệt trước khi đăng.
 
 Ở [Bài 7/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql.html), chúng ta tạo data model PostgreSQL và bốn workflow CTS-11, CTS-20, CTS-40, CTS-90 để ingest, generate, duyệt và ghi lỗi mà không xử lý trùng.
 

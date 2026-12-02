@@ -22,9 +22,9 @@ summary: "Biến Copilot thành development agent có giới hạn: đọc trư�
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp.html
 ---
-“Vibe coding” giúp người không chuyên viết code mô tả mục tiêu bằng ngôn ngữ tự nhiên, nhưng rủi ro lớn nhất là Agent sửa quá nhiều file hoặc thay đổi workflow đang chạy trước khi bạn hiểu diff. Với n8n MCP, thay đổi còn có thể xảy ra ngoài Git. Vì vậy bài này không dạy một mega prompt; nó dựng quy trình làm việc có giới hạn, checkpoint và rollback.
+“Vibe coding” cho phép bạn mô tả việc cần làm bằng ngôn ngữ tự nhiên thay vì tự viết mọi dòng code. Nhưng nếu Agent sửa quá nhiều file hoặc thay đổi workflow đang chạy, bạn có thể chưa kịp hiểu chuyện gì đã xảy ra. Với n8n MCP, thay đổi còn có thể nằm ngoài Git. Thay vì đưa một mega prompt, bài này hướng dẫn cách chia việc thành từng bước nhỏ, có checkpoint và có đường rollback.
 
-**Tóm tắt nhanh:** mỗi phase có một prompt, một phạm vi file và một acceptance checklist. n8n MCP chỉ kết nối tới môi trường development; token được nhập qua secret input, workflow mới luôn inactive và phải export về repository sau khi chấp nhận.
+**Tóm tắt nhanh:** mỗi phase có prompt, phạm vi file và checklist nghiệm thu riêng. n8n MCP chỉ kết nối với môi trường development; bạn nhập token qua secret input, giữ workflow mới ở trạng thái inactive và export về repository sau khi đã review.
 
 **Series 10 bài:**
 
@@ -56,11 +56,11 @@ Ba phiên xác thực độc lập:
 <tr><td>Remote Tunnel</td><td>truy cập máy từ xa</td><td>cùng GitHub/Microsoft account ở hai đầu</td></tr>
 </table>
 
-Đừng logout tất cả khi chỉ MCP lỗi. Việc đó làm mất thêm bằng chứng.
+Nếu chỉ MCP gặp lỗi, đừng logout khỏi mọi dịch vụ cùng lúc. Giữ nguyên các phiên còn hoạt động sẽ giúp bạn khoanh vùng nguyên nhân.
 
 ## Chuẩn hóa cách viết prompt cho Copilot
 
-Một prompt tốt có chín phần:
+Một prompt dễ kiểm soát nên nêu rõ chín phần:
 
 ```text
 ROLE: Bạn đang đóng vai gì?
@@ -161,7 +161,7 @@ Trong n8n:
 6. Chỉ enable MCP cho workflow/project development cần thiết.
 7. Không bật auto-expose cho production.
 
-MCP client có thể tìm thấy preview workflow mà user có quyền thấy, nhưng muốn đọc đầy đủ/chạy/sửa thì workflow phải được enable MCP theo chính sách n8n. Tất cả client của một user có thể nhìn nhóm workflow được expose; đừng coi MCP access là quyền riêng cho một client.
+MCP client có thể tìm thấy preview của những workflow mà user được phép xem. Để đọc đầy đủ, chạy hoặc sửa workflow, bạn cần bật MCP access theo chính sách của n8n. Các client dùng cùng user có thể thấy nhóm workflow đã được expose, vì vậy đừng mặc định rằng quyền MCP chỉ áp dụng cho một client duy nhất.
 
 ### Cấu hình VS Code không lưu token
 
@@ -240,7 +240,7 @@ Validate after update, then read it again and summarize the exact diff.
 Stop if more than one workflow matches the target.
 ```
 
-Checkpoint/Undo của VS Code chỉ hoàn tác file workspace, **không hoàn tác mutation đã gửi tới n8n**. Snapshot export là đường rollback.
+Checkpoint hoặc Undo trong VS Code chỉ khôi phục file trong workspace, **không đảo ngược thay đổi đã gửi tới n8n**. Muốn rollback workflow, bạn cần snapshot export.
 
 ## Làm việc từ xa bằng VS Code Remote Tunnel
 
@@ -335,7 +335,7 @@ git commit -m "docs: add safe copilot and n8n mcp workflow"
 
 ## Kết luận và bước tiếp theo
 
-Vibe coding an toàn không đến từ việc viết prompt thật dài. Nó đến từ phạm vi nhỏ, read-first, acceptance criteria đo được và snapshot trước mutation. Với n8n MCP, Git không tự động là source of truth; bạn phải export workflow và review lại sau mỗi thay đổi.
+Vibe coding an toàn không nằm ở việc viết prompt càng dài càng tốt. Hãy chia công việc nhỏ, yêu cầu Agent đọc trước khi sửa, đặt tiêu chí có thể kiểm tra và lưu snapshot trước khi thay đổi. n8n MCP không tự đồng bộ sang Git; sau khi chấp nhận thay đổi, bạn vẫn phải export workflow và xem lại.
 
 Ở [Bài 6/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-6-ollama-ai-gateway.html), chúng ta dựng AI Gateway để n8n gọi Ollama qua một contract ổn định và nhận JSON tiếng Việt có schema.
 

@@ -22,9 +22,9 @@ summary: "Xây lõi dữ liệu và bốn workflow đầu: ingest sitemap, tạo
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql.html
 ---
-Nếu n8n chỉ nối Sitemap → AI → Facebook, lần chạy sau hệ thống không biết bài nào đã xử lý, nội dung nào được duyệt hoặc nền tảng nào đã đăng. Execution history giúp debug, nhưng không phải sổ trạng thái nghiệp vụ. Bài này đưa state vào PostgreSQL rồi xây bốn workflow development quanh state đó.
+Nếu n8n chỉ nối Sitemap → AI → Facebook, lần chạy kế tiếp sẽ không biết bài nào đã xử lý, nội dung nào được duyệt hay nền tảng nào đã đăng. Execution history hữu ích khi debug, nhưng không thay thế được nơi lưu trạng thái nghiệp vụ. Trong bài này, mình sẽ đưa state vào PostgreSQL rồi xây bốn workflow development dựa trên đó.
 
-**Tóm tắt nhanh:** `content_items` giữ bài nguồn, `generations` giữ output AI, `approvals` khóa quyết định duyệt vào đúng generation/hash, `publications` giữ trạng thái từng nền tảng và `workflow_errors` giữ lỗi đã che secret. CTS-11 ingest, CTS-20 generate, CTS-40 approve và CTS-90 nhận lỗi.
+**Tóm tắt nhanh:** `content_items` lưu bài nguồn; `generations` lưu nội dung AI; `approvals` gắn quyết định duyệt với generation và hash cụ thể; `publications` theo dõi từng nền tảng; `workflow_errors` lưu lỗi đã loại bỏ thông tin nhạy cảm. CTS-11 ingest bài, CTS-20 tạo nội dung, CTS-40 xử lý duyệt và CTS-90 tiếp nhận lỗi.
 
 **Series 10 bài:**
 
@@ -53,7 +53,7 @@ discovered -> drafting -> drafted -> pending_approval
                          publishing -> published | partial | failed
 ```
 
-Không dùng một cột `done=true` vì Facebook và LinkedIn có thể khác trạng thái. `content_items.status` mô tả giai đoạn tổng quát; bảng `publications` mới là nguồn sự thật theo nền tảng.
+Đừng gom mọi thứ vào một cột `done=true`: Facebook có thể đăng thành công trong khi LinkedIn thất bại. `content_items.status` thể hiện giai đoạn chung của bài; bảng `publications` mới cho biết kết quả riêng trên từng nền tảng.
 
 Tạo `infrastructure/postgres/init/001-content-schema.sql`:
 
@@ -147,7 +147,7 @@ CREATE INDEX IF NOT EXISTS idx_workflow_errors_trace
 
 ### Áp dụng migration an toàn
 
-Thư mục `/docker-entrypoint-initdb.d` chỉ chạy khi volume PostgreSQL được tạo lần đầu. Với database đã tồn tại, chạy file có kiểm soát:
+Các file trong `/docker-entrypoint-initdb.d` chỉ được chạy khi PostgreSQL khởi tạo volume lần đầu. Nếu database đã có sẵn, hãy áp dụng migration bằng lệnh có kiểm soát:
 
 ```powershell
 Get-Content .\infrastructure\postgres\init\001-content-schema.sql -Raw | `
@@ -196,7 +196,7 @@ Tạo workflow development, giữ **inactive**. Node theo thứ tự:
 11. **Postgres — Upsert Content Item**.
 12. **Set — Result**: trả `content_item_id`, `trace_id`, `is_new`.
 
-Code mẫu cho bước extract; cấu trúc XML thực tế có thể khác, hãy pin dữ liệu đầu vào trước khi copy:
+Đây là ví dụ cho bước extract. Cấu trúc XML có thể khác giữa các sitemap, nên hãy xem dữ liệu đầu vào thực tế trước khi dùng:
 
 ```javascript
 const root = $json.urlset?.url ?? [];
@@ -249,7 +249,7 @@ SELECT id, true AS is_new FROM inserted;
 
 Dùng Query Parameters của Postgres node cho `$1..$4`; không nối string từ HTML vào SQL.
 
-**Quan trọng:** khi `ON CONFLICT DO NOTHING` không trả row, đừng bật **Always Output Data** rồi coi item rỗng là bài mới. Thêm IF node kiểm tra `id` tồn tại. Test cùng một sitemap hai lần: lần hai phải tạo `0` item mới.
+**Quan trọng:** nếu `ON CONFLICT DO NOTHING` không trả về row, đừng bật **Always Output Data** rồi nhầm item rỗng với bài mới. Thêm IF node để kiểm tra `id`. Hãy chạy cùng một sitemap hai lần; lần thứ hai phải tạo `0` item mới.
 
 ## Xây CTS-20-Generate-Content
 
@@ -309,7 +309,7 @@ Retry HTTP chỉ cho timeout, 429 hoặc 5xx và giới hạn số lần. JSON/s
 6. Nếu approved, update content item `approved`.
 7. Trả thông báo không chứa nội dung/secret thừa.
 
-Approval luôn gắn với `generation_id + asset_hash`. Nếu nội dung được sửa, tạo generation/revision mới và approval mới. Không “sửa text sau khi duyệt” rồi dùng approval cũ.
+Approval luôn gắn với `generation_id + asset_hash`. Nếu bạn sửa nội dung, hãy tạo generation hoặc revision mới rồi xin duyệt lại. Không chỉnh text sau khi duyệt rồi tiếp tục dùng approval cũ.
 
 Query approve có điều kiện:
 
@@ -422,7 +422,7 @@ ORDER BY created_at DESC LIMIT 20;
 
 ## Kết luận và bước tiếp theo
 
-Đến đây hệ thống đã có “trí nhớ”: biết bài nào mới, generation nào hợp lệ, ai duyệt bản nào và lỗi ở đâu. Đây là nền để publisher chạy lại an toàn. Nếu chưa chứng minh được ingest lần hai tạo 0 row mới hoặc approval hash khóa đúng generation, chưa nên chuyển sang API social.
+Đến đây, hệ thống đã biết bài nào mới, generation nào hợp lệ, ai đã duyệt và lỗi phát sinh ở đâu. Trước khi sang phần đăng mạng xã hội, chạy ingest lần hai rồi xem có tạo thêm row không. Sau đó kiểm tra approval và asset hash có trỏ đúng generation hay không.
 
 Ở [Bài 8/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-8-facebook.html), chúng ta tạo Meta app, lưu Page token trong n8n credential và xây CTS-51 có publication reservation để tự động đăng Facebook mà không trùng.
 

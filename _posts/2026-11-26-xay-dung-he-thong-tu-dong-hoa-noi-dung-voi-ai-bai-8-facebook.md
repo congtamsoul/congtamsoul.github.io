@@ -23,9 +23,9 @@ redirect_from:
   - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-8-facebook.html
 ---
 
-Đăng một post Facebook bằng API chỉ cần một request, nhưng vận hành an toàn cần nhiều hơn: token đúng loại, quyền đúng Page, approval còn hiệu lực, reservation chống trùng và cách phân biệt lỗi tạm thời với lỗi xác thực. Bài này xây CTS-51 theo nguyên tắc “reserve trước, publish sau, verify cuối”.
+Gửi một request là đủ để đăng post qua Facebook API, nhưng vận hành an toàn cần kiểm tra thêm nhiều thứ: đúng loại token, đúng quyền trên Page, approval còn hiệu lực, reservation chống đăng trùng và cách xử lý riêng cho lỗi tạm thời lẫn lỗi xác thực. Trong bài này, mình sẽ xây CTS-51 theo trình tự: reserve trước, publish rồi xác minh kết quả.
 
-**Tóm tắt nhanh:** dùng **Facebook Page**, không dùng Profile cá nhân hoặc Group. Page access token **dài hạn** được lưu trong n8n credential, workflow JSON chỉ giữ credential reference. CTS-51 tự chọn generation đã duyệt, tạo publication reservation, hỗ trợ `DRY_RUN`, gọi `/{page-id}/feed`, lưu post ID và lấy `permalink_url` để xác minh.
+**Tóm tắt nhanh:** publisher này dùng **Facebook Page**, không đăng lên Profile cá nhân hay Group. Lưu Page access token **dài hạn** trong n8n credential; workflow JSON chỉ giữ tham chiếu credential. CTS-51 tự chọn generation đã duyệt, tạo publication reservation, hỗ trợ `DRY_RUN`, gọi `/{page-id}/feed`, lưu post ID rồi lấy `permalink_url` để kiểm tra.
 
 **Series 10 bài:**
 
@@ -64,7 +64,7 @@ Permission thường gặp khi quản lý/đăng Page gồm `pages_show_list`, `
 
 ## Lấy Page access token dài hạn
 
-Token Facebook có ba loại liên quan đến bài này:
+Trong quy trình này, bạn sẽ gặp ba loại Facebook token:
 
 | Loại token | Thời hạn | Dùng để |
 |---|---|---|
@@ -72,7 +72,7 @@ Token Facebook có ba loại liên quan đến bài này:
 | User token dài hạn | Khoảng 60 ngày | Bước trung gian để lấy Page token |
 | **Page token dài hạn** | Thường không hết hạn | **Token dùng trong n8n** |
 
-Nếu bạn lấy Page token trực tiếp từ một user token ngắn hạn, Page token đó cũng hết hạn sau vài giờ, và workflow sẽ lỗi OAuth vào hôm sau. Vì vậy phải đổi sang user token dài hạn **trước**, rồi mới lấy Page token.
+Nếu lấy Page token trực tiếp từ user token ngắn hạn, Page token đó cũng có thể hết hạn sau vài giờ và workflow sẽ sớm gặp lỗi OAuth. Vì vậy, hãy đổi user token sang loại dài hạn **trước**, rồi mới dùng nó để lấy Page token.
 
 Placeholder dùng trong tài liệu:
 
@@ -156,7 +156,7 @@ Dán Page token vào **Access Token Debugger** và kiểm tra:
 
 Nếu `Expires` vẫn hiện một mốc vài giờ, bạn đã lấy Page token từ user token ngắn hạn. Làm lại từ bước 2.
 
-Page token “không hết hạn” vẫn bị vô hiệu khi bạn đổi mật khẩu Facebook, mất quyền admin trên Page, gỡ app khỏi tài khoản, hoặc Meta phát hiện bất thường bảo mật. Khi đó CTS-51 sẽ nhận lỗi OAuth và phải lấy token mới theo lại các bước trên.
+Page token hiển thị “không hết hạn” vẫn có thể bị vô hiệu nếu bạn đổi mật khẩu Facebook, mất quyền quản lý Page, gỡ app khỏi tài khoản hoặc Meta phát hiện hoạt động bất thường. Khi đó CTS-51 sẽ báo lỗi OAuth; bạn cần xử lý nguyên nhân rồi lấy token mới theo các bước trên.
 
 Không paste token vào chat Copilot, không lưu token vào file `.ps1`, Markdown hoặc Git.
 
@@ -240,7 +240,7 @@ RETURNING id, idempotency_key;
 
 Nếu không trả row, workflow kết thúc no-op. Không gọi API. Reservation giải quyết hai execution chạy gần nhau cùng chọn một generation.
 
-Sau reserve, update status `publishing` rồi mới gọi Graph API. Nếu process crash, dòng reservation còn lại để operator quyết định verify/retry; không tự xóa.
+Sau khi reserve, cập nhật trạng thái thành `publishing` rồi mới gọi Graph API. Nếu process dừng giữa chừng, reservation vẫn còn để bạn kiểm tra xem có cần verify hay retry. Đừng tự xóa dòng đó.
 
 ### Node flow đề xuất
 
@@ -316,7 +316,7 @@ WHERE id = $1::uuid
 RETURNING id, external_id, external_url;
 ```
 
-Nếu API timeout sau khi Meta đã nhận request nhưng trước khi n8n nhận response, trạng thái là **ambiguous**. Đừng gọi POST lại ngay. Trước tiên search Page feed theo thời gian/nội dung và kiểm tra external ID; chỉ retry khi có bằng chứng chưa đăng.
+Nếu request timeout sau khi Meta đã nhận nhưng trước khi n8n nhận được response, kết quả đang **chưa rõ**. Đừng gửi lại POST ngay. Trước tiên, tìm trong Page feed theo thời gian và nội dung, rồi kiểm tra external ID. Chỉ retry khi đã xác nhận bài chưa được đăng.
 
 ## Test có kiểm soát
 
@@ -412,7 +412,7 @@ Bài 8 hoàn thành khi:
 
 ## Kết luận và bước tiếp theo
 
-CTS-51 an toàn không phải vì Graph API request phức tạp, mà vì workflow biết lúc nào **không được gọi** request đó. Approval guard, reservation và verification biến một POST đơn giản thành publisher có thể vận hành và điều tra.
+CTS-51 an toàn không chỉ vì request Graph API phức tạp, mà vì workflow biết khi nào **không được gửi** request. Approval guard, reservation và bước xác minh giúp bạn vận hành publisher và tra cứu lại nguyên nhân nếu có lỗi.
 
 Ở Bài 9/10, chúng ta áp dụng cùng pattern cho LinkedIn Posts API, OAuth 2.0, `w_member_social`, version header và CTS-53.
 

@@ -22,9 +22,9 @@ summary: "Đưa blog GitHub Pages về custom domain, kiểm tra HTTPS, canonica
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare.html
 ---
-Blog đã chạy trên địa chỉ `github.io`, nhưng khi chuyển sang custom domain, Google và hệ thống automation vẫn có thể nhìn thấy URL cũ trong canonical, sitemap hoặc feed. Nếu ingest cả hai hostname, một bài có thể bị xem là hai bài khác nhau. Bài này cấu hình domain đúng từ DNS đến Jekyll và tạo checkpoint để bài 7 chỉ nhận một canonical URL.
+Blog của bạn đã chạy trên `github.io`, nhưng sau khi chuyển sang custom domain, URL cũ đôi khi vẫn còn trong canonical, sitemap hoặc feed. Google và workflow automation vì thế có thể nhìn một bài thành hai địa chỉ khác nhau. Trong bài này, mình sẽ cấu hình domain từ DNS đến Jekyll rồi kiểm tra để bài 7 chỉ nhận một canonical URL.
 
-**Tóm tắt nhanh:** domain có thể mua ở bất kỳ registrar nào; Cloudflare quản lý DNS sau khi bạn đổi nameserver. Cấu hình custom domain trong GitHub Pages, cập nhật `CNAME` và `_config.yml`, bật HTTPS rồi kiểm tra sitemap/feed không còn `github.io`.
+**Tóm tắt nhanh:** bạn có thể mua domain ở bất kỳ registrar nào, sau đó chuyển nameserver sang Cloudflare để quản lý DNS. Tiếp theo, khai báo custom domain trong GitHub Pages, cập nhật `CNAME` và `_config.yml`, bật HTTPS rồi kiểm tra sitemap và feed để chắc rằng chúng không còn trỏ về `github.io`.
 
 **Series 10 bài:**
 
@@ -41,7 +41,7 @@ Blog đã chạy trên địa chỉ `github.io`, nhưng khi chuyển sang custom
 
 ## Bối cảnh và những gì cần chuẩn bị
 
-Bạn cần:
+Hãy chuẩn bị:
 
 - một GitHub repository đang publish GitHub Pages;
 - quyền quản trị repository;
@@ -50,7 +50,7 @@ Bạn cần:
 - tài khoản Cloudflare;
 - biết GitHub Pages đang là **user site** (`<USER>.github.io`) hay **project site** (`<USER>.github.io/<REPO>`).
 
-Domain **không bắt buộc mua tại Cloudflare Registrar**. Nếu mua ở nhà cung cấp khác, bạn vẫn thêm domain vào Cloudflare, đổi nameserver tại nơi mua rồi quản lý DNS ở Cloudflare.
+Bạn **không cần mua domain từ Cloudflare Registrar**. Nếu đã mua ở nơi khác, chỉ cần thêm domain vào Cloudflare, đổi nameserver tại registrar đó rồi quản lý các DNS record trong Cloudflare.
 
 Trước khi thay đổi, lưu bằng chứng hiện tại:
 
@@ -114,7 +114,7 @@ Trong GitHub repository:
 4. Lưu và đợi DNS check thành công.
 5. Khi certificate sẵn sàng, bật **Enforce HTTPS**.
 
-Chọn **một hostname chính**. Ví dụ dùng apex `https://<YOUR_DOMAIN>` và redirect `www` về apex. Không để cả hai cùng phục vụ nội dung mà thiếu redirect/canonical.
+Hãy chọn **một hostname chính**. Chẳng hạn, dùng `https://<YOUR_DOMAIN>` làm địa chỉ chính và chuyển hướng `www` về đó. Nếu cả hai hostname cùng phục vụ nội dung mà không có redirect hoặc canonical nhất quán, công cụ tìm kiếm có thể xem chúng là hai bản riêng.
 
 GitHub thường tạo hoặc cập nhật file `CNAME`. Kiểm tra file ở source publish:
 
@@ -135,7 +135,7 @@ baseurl: ""
 
 Nếu là project site nhưng vẫn dùng custom domain ở root, `baseurl` thường là chuỗi rỗng. Hãy kiểm tra theme/plugin của bạn thay vì giữ `/repo` theo thói quen từ URL `github.io`.
 
-Nếu site dùng `jekyll-seo-tag`, `jekyll-sitemap` và `jekyll-feed`:
+Nếu site đang dùng `jekyll-seo-tag`, `jekyll-sitemap` và `jekyll-feed`, hãy xác nhận các plugin này được khai báo:
 
 ```yaml
 plugins:
@@ -203,7 +203,7 @@ Bạn cần nhìn `Location` và chuỗi redirect thực tế. GitHub Pages thư
 
 ### Sửa sitemap vẫn trỏ về github.io
 
-Làm theo thứ tự, không sửa ngẫu nhiên nhiều nơi cùng lúc:
+Nếu sitemap vẫn chứa địa chỉ cũ, hãy kiểm tra từng lớp theo thứ tự thay vì sửa nhiều nơi cùng lúc:
 
 1. Xác nhận deployment mới nhất chứa `_config.yml` đã sửa.
 2. Xác nhận source GitHub Pages đang dùng đúng branch/folder.
@@ -263,7 +263,7 @@ Lưu kết quả command đã che thông tin nhạy cảm vào `docs/domain-vali
 
 ## Kết luận và bước tiếp theo
 
-Custom domain không chỉ là thay địa chỉ đẹp hơn. Nó quyết định canonical URL, khóa chống trùng và link mà Facebook/LinkedIn sẽ chia sẻ. Chỉ khi DNS, HTTPS, sitemap, feed và redirect cùng nhất quán, workflow ingest mới có dữ liệu đáng tin cậy.
+Custom domain không chỉ làm địa chỉ blog dễ nhớ hơn. Nó còn quyết định canonical URL, cách workflow nhận diện bài trùng và link được chia sẻ lên Facebook hay LinkedIn. Hãy kiểm tra DNS, HTTPS, sitemap, feed và redirect cùng trỏ về một hostname trước khi tin dữ liệu ingest.
 
 Ở [Bài 4/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel.html), chúng ta chạy n8n và PostgreSQL bằng Docker Compose, giữ dữ liệu qua restart rồi public n8n an toàn qua Cloudflare Tunnel và Access.
 

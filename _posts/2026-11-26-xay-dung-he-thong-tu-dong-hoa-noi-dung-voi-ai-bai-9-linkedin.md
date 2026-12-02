@@ -22,9 +22,9 @@ summary: "Xây CTS-53 với LinkedIn Posts API: OAuth lưu trong credential, ver
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-9-linkedin.html
 ---
-LinkedIn dùng OAuth 2.0, author URN và version header; chỉ thiếu một trong ba là request có thể bị từ chối. Tuy nhiên rủi ro lớn hơn vẫn là nghiệp vụ: đăng nhầm generation, đăng hai lần khi timeout hoặc dùng approval cũ. CTS-53 sẽ tái sử dụng pattern của Facebook nhưng giữ trạng thái LinkedIn độc lập.
+LinkedIn yêu cầu OAuth 2.0, author URN và version header; thiếu một trong số đó là request có thể thất bại. Nhưng lỗi nghiệp vụ mới là điều cần phòng trước: chọn nhầm generation, đăng trùng sau timeout hoặc dùng approval đã cũ. CTS-53 áp dụng cách làm tương tự Facebook, đồng thời theo dõi trạng thái LinkedIn riêng.
 
-**Tóm tắt nhanh:** tạo LinkedIn Developer App, cấu hình redirect URL của n8n, xin scope phù hợp và lưu Client ID/Secret trong OAuth2 credential. Workflow gọi `POST /rest/posts`, đọc Post ID từ response header, lưu publication riêng và không coi Facebook thành công là LinkedIn đã thành công.
+**Tóm tắt nhanh:** tạo LinkedIn Developer App, cấu hình redirect URL của n8n, xin scope cần thiết rồi lưu Client ID và Secret trong OAuth2 credential. Workflow gọi `POST /rest/posts`, lấy Post ID từ response header và lưu publication riêng. Facebook đăng thành công không có nghĩa LinkedIn cũng đã đăng.
 
 **Series 10 bài:**
 
@@ -46,7 +46,7 @@ LinkedIn dùng OAuth 2.0, author URN và version header; chỉ thiếu một tro
 - **Profile cá nhân:** author dạng `urn:li:person:<ID>`; scope thường dùng cho member posting là `w_member_social`.
 - **Organization Page:** author dạng `urn:li:organization:<ID>`; cần product/permission và role trên organization theo chính sách hiện hành.
 
-Series thực hành profile cá nhân theo `w_member_social`. Nếu đăng organization, không chỉ đổi URN; phải kiểm tra permission, app review và vai trò organization.
+Trong bài này, ta thực hành đăng lên profile cá nhân bằng `w_member_social`. Nếu muốn đăng lên organization, bạn không thể chỉ đổi URN; cần kiểm tra thêm permission, app review và vai trò của tài khoản trên organization.
 
 ### Tạo app và cấu hình OAuth
 
@@ -59,7 +59,7 @@ Trong LinkedIn Developers:
 5. Thêm Authorized Redirect URL đúng với n8n OAuth2 credential.
 6. Chọn scope tối thiểu, gồm `w_member_social` cho member post nếu app được cấp.
 
-Redirect URL phải khớp từng ký tự, gồm scheme, hostname và path. Nếu n8n ở sau Cloudflare Access, quá trình OAuth callback phải được browser đang xác thực Access đi qua. Không bypass toàn bộ n8n chỉ để OAuth hoạt động.
+Redirect URL phải khớp chính xác, từ scheme đến hostname và path. Nếu n8n nằm sau Cloudflare Access, trình duyệt thực hiện OAuth callback cần đi qua phiên Access đã xác thực. Đừng bypass Access cho toàn bộ n8n chỉ để làm cho OAuth chạy được.
 
 Placeholder:
 
@@ -70,7 +70,7 @@ Placeholder:
 <LINKEDIN_VERSION>
 ```
 
-LinkedIn Posts API yêu cầu header `Linkedin-Version` dạng `YYYYMM` và `X-Restli-Protocol-Version: 2.0.0`. Dùng một version còn được hỗ trợ theo Microsoft Learn tại thời điểm triển khai; không giữ version bài viết cũ vô thời hạn.
+LinkedIn Posts API yêu cầu header `Linkedin-Version` theo định dạng `YYYYMM` cùng với `X-Restli-Protocol-Version: 2.0.0`. Hãy chọn version còn được hỗ trợ theo Microsoft Learn khi triển khai; đừng mặc định rằng version ghi trong bài này sẽ dùng được mãi.
 
 ### Tạo OAuth2 credential trong n8n
 
@@ -201,7 +201,7 @@ Payload link/article post:
 
 Với text-only post, bỏ `content.article` theo schema hiện hành. Không gửi field rỗng nếu API không chấp nhận.
 
-Theo Posts API, thành công tạo post trả HTTP `201` và Post ID trong response header `x-restli-id`. n8n phải lưu header này; body rỗng không có nghĩa request thất bại.
+Theo Posts API, tạo post thành công sẽ trả HTTP `201` và Post ID trong response header `x-restli-id`. Hãy cấu hình n8n lưu header này; response body rỗng không đồng nghĩa request bị lỗi.
 
 Update database:
 
@@ -259,7 +259,7 @@ Phân loại lỗi:
 - **429/5xx:** retry có giới hạn và backoff; đọc header hướng dẫn nếu có.
 - **Network timeout sau POST:** có thể LinkedIn đã tạo post. Trước khi POST lại, kiểm tra response/execution, tìm post trên profile/API và external ID.
 
-Token hết hạn là tình huống vận hành bình thường. Runbook nên có:
+Token hết hạn là việc có thể xảy ra trong quá trình vận hành. Hãy chuẩn bị sẵn các bước xử lý:
 
 1. cảnh báo auth error;
 2. pause CTS-53 hoặc để scheduler skip publisher;
@@ -329,7 +329,7 @@ Rollback workflow bằng snapshot export. Nếu xóa post trên LinkedIn, giữ 
 
 ## Kết luận và bước tiếp theo
 
-CTS-53 dùng cùng nguyên tắc với CTS-51 nhưng không dùng chung giả định API. LinkedIn yêu cầu OAuth, author URN, version header và cách đọc response riêng. Nhờ bảng publications theo platform, một bên lỗi không kéo theo repost bên đã thành công.
+CTS-53 dùng cùng cách làm với CTS-51: kiểm tra approval, tạo reservation rồi mới gọi API. LinkedIn có yêu cầu riêng về OAuth, author URN, version header và cách đọc response. Vì bảng `publications` tách theo nền tảng, lỗi ở một bên không khiến bạn đăng lại bài đã thành công ở bên kia.
 
 Ở [Bài 10/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-10-van-hanh.html), chúng ta ghép CTS-60 chạy hàng tuần, ngăn overlapping execution, thêm healthcheck, backup/restore và xử lý các lỗi thực tế của toàn pipeline.
 

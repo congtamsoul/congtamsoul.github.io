@@ -22,9 +22,9 @@ summary: "Dựng nền n8n self-hosted có PostgreSQL, healthcheck, volume, netw
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel.html
 ---
-Chạy `docker run n8n` có thể giúp bạn nhìn thấy giao diện trong vài phút, nhưng chưa đủ cho một hệ thống đăng bài: dữ liệu có thể mất khi xóa container, PostgreSQL bị mở ra mạng LAN, webhook sinh sai URL và giao diện quản trị không có lớp bảo vệ. Bài này dựng nền Docker Compose có thể restart, kiểm tra và rollback.
+Chạy `docker run n8n` có thể giúp bạn mở giao diện rất nhanh, nhưng chưa đủ để vận hành hệ thống đăng bài. Dữ liệu có thể mất nếu xóa container, PostgreSQL có thể bị mở ra mạng LAN, webhook có thể sinh sai URL và trang quản trị có thể thiếu lớp bảo vệ. Trong bài này, mình sẽ dựng Docker Compose có thể restart, kiểm tra và rollback an toàn.
 
-**Tóm tắt nhanh:** PostgreSQL không publish port, n8n chỉ bind `127.0.0.1:5678`, dữ liệu nằm trong named volume, healthcheck kiểm tra service và Cloudflare Tunnel tạo kết nối outbound. Cloudflare Access chặn người không được phép trước khi họ chạm đến trang đăng nhập n8n.
+**Tóm tắt nhanh:** PostgreSQL không publish port, còn n8n chỉ bind vào `127.0.0.1:5678`. Named volume giữ dữ liệu, healthcheck giúp kiểm tra service và Cloudflare Tunnel tạo kết nối outbound. Cloudflare Access sẽ xác thực người dùng trước khi họ tới trang đăng nhập n8n.
 
 **Series 10 bài:**
 
@@ -41,7 +41,7 @@ Chạy `docker run n8n` có thể giúp bạn nhìn thấy giao diện trong và
 
 ## Chuẩn bị và nguyên tắc triển khai
 
-Bạn cần hoàn thành bài 2 và 3. Trước khi làm:
+Trước tiên, hãy hoàn thành bài 2 và bài 3. Sau đó kiểm tra môi trường:
 
 ```powershell
 Set-Location D:\GitHub\congtamsoul-content-factory
@@ -56,7 +56,7 @@ Tạo branch riêng:
 git switch -c feat/docker-n8n
 ```
 
-Bốn nguyên tắc:
+Giữ bốn nguyên tắc này trong suốt quá trình:
 
 - pin version image, không dùng `latest` cho production;
 - secret chỉ ở `.env` cục bộ hoặc secret store;
@@ -209,7 +209,7 @@ networks:
   egress:
 ```
 
-Vì `backend` là internal, n8n còn được gắn `egress` để gọi website/API bên ngoài. PostgreSQL chỉ ở `backend`. `cloudflared` chỉ ở `edge`, không thấy PostgreSQL.
+Network `backend` là internal nên n8n cần thêm `egress` để gọi website và API bên ngoài. PostgreSQL chỉ tham gia `backend`, còn `cloudflared` chỉ tham gia `edge` nên không thể truy cập PostgreSQL.
 
 Validate trước khi chạy:
 
@@ -271,7 +271,7 @@ docker compose -f infrastructure/compose.yaml --profile edge ps
 docker compose -f infrastructure/compose.yaml logs --tail 100 cloudflared
 ```
 
-Tunnel là kết nối outbound nên không cần port-forward router.
+Tunnel tạo kết nối đi ra từ máy của bạn nên không cần mở port hay cấu hình port-forward trên router.
 
 ### Bảo vệ giao diện bằng Cloudflare Access
 
@@ -286,7 +286,7 @@ Trong Cloudflare Zero Trust:
 
 Mở cửa sổ InPrivate và truy cập `https://n8n.<YOUR_DOMAIN>`. Bạn phải gặp Cloudflare Access trước trang n8n.
 
-Webhook cho Meta/LinkedIn không thể hoàn tất interactive Access login. Dùng hostname/path riêng, bypass Access **chỉ cho path webhook**, rồi bảo vệ webhook bằng secret header, one-time token, chữ ký và expiry. Không bypass toàn bộ `n8n.<YOUR_DOMAIN>`.
+Webhook nhận sự kiện từ Meta hoặc LinkedIn không thể hoàn tất bước đăng nhập Access tương tác. Hãy dùng hostname hoặc path riêng, chỉ bypass Access **cho đúng path webhook đó**, rồi bảo vệ endpoint bằng secret header, one-time token, chữ ký và thời hạn hết hiệu lực. Đừng bypass Access cho toàn bộ `n8n.<YOUR_DOMAIN>`.
 
 **Checkpoint 3:**
 
@@ -373,7 +373,7 @@ Không commit `.env`, backup database hoặc output `docker compose config` đã
 
 ## Kết luận và bước tiếp theo
 
-Bạn đã có một nền n8n self-hosted có database bền vững, restart policy, healthcheck và network tách biệt. Cloudflare Tunnel cho phép truy cập từ xa mà không mở port router; Cloudflare Access thêm lớp xác thực trước n8n. Quan trọng nhất, PostgreSQL và Ollama vẫn không public.
+Giờ bạn đã có nền n8n có thể khởi động lại và kiểm tra tình trạng. PostgreSQL giữ dữ liệu, healthcheck báo service còn hoạt động, còn các network Docker được tách theo vai trò. Cloudflare Tunnel cho phép truy cập từ xa mà không mở port router; Cloudflare Access kiểm tra người dùng trước khi họ vào n8n. PostgreSQL và Ollama vẫn ở trong mạng riêng.
 
 Ở [Bài 5/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp.html), chúng ta dùng GitHub Copilot Agent theo từng phase, kết nối instance-level n8n MCP an toàn và làm việc từ xa qua VS Code Remote Tunnel.
 

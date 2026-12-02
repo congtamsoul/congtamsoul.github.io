@@ -23,9 +23,9 @@ summary: "Chuẩn bị một máy Windows sạch để chạy n8n, PostgreSQL v�
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows.html
 ---
-Một lỗi phổ biến khi học automation là cài từng công cụ theo video khác nhau: Docker dùng một backend, Git lưu project ở vị trí khác, Ollama chạy nhưng container không gọi được. Đến lúc ghép n8n, PostgreSQL và AI thì không biết lỗi nằm ở đâu. Bài này tạo một nền Windows thống nhất và kiểm tra từng lớp trước khi viết workflow.
+Khi mới học automation, nhiều người cài từng công cụ theo một hướng dẫn khác nhau. Docker chạy bằng backend này, Git lưu project ở chỗ khác, còn Ollama mở được trên Windows nhưng container lại không gọi tới. Đến lúc ghép n8n, PostgreSQL và AI, rất khó biết nên bắt đầu tìm lỗi từ đâu. Bài này giúp bạn chuẩn bị Windows theo một cách thống nhất và kiểm tra từng phần trước khi viết workflow.
 
-**Tóm tắt nhanh:** bật virtualization và WSL2 trước, cài Docker Desktop dùng WSL2 backend, sau đó cài Git, VS Code, Copilot và Ollama. Mỗi công cụ phải vượt qua command kiểm tra riêng; chưa qua checkpoint thì không chuyển bước.
+**Tóm tắt nhanh:** trước hết bật virtualization và WSL2, rồi cài Docker Desktop với WSL2 backend. Tiếp theo là Git, VS Code, Copilot và Ollama. Mỗi công cụ có một lệnh kiểm tra riêng; nếu checkpoint chưa đạt, hãy xử lý xong rồi mới sang bước kế tiếp.
 
 **Series 10 bài:**
 
@@ -42,7 +42,7 @@ Một lỗi phổ biến khi học automation là cài từng công cụ theo vi
 
 ## Bối cảnh và điều kiện chuẩn bị
 
-Bạn cần:
+Trước khi bắt đầu, hãy chuẩn bị:
 
 - Windows 10/11 64-bit được cập nhật;
 - tài khoản có quyền cài phần mềm;
@@ -51,7 +51,7 @@ Bạn cần:
 - RAM 16 GB để học; 32 GB giúp chạy model 7B dễ chịu hơn;
 - backup dữ liệu quan trọng và tạo Restore Point nếu máy đang dùng cho công việc.
 
-Nhấn `Ctrl + Shift + Esc` → **Performance → CPU** và xem `Virtualization: Enabled`. Nếu Disabled, bật Intel VT-x/AMD-V trong UEFI/BIOS. Tên menu khác nhau theo hãng máy; không đổi các setting khác nếu chưa hiểu.
+Nhấn `Ctrl + Shift + Esc`, mở **Performance → CPU** rồi kiểm tra dòng `Virtualization: Enabled`. Nếu đang Disabled, hãy bật Intel VT-x/AMD-V trong UEFI/BIOS. Tên mục có thể khác tùy hãng máy; đừng thay đổi các thiết lập khác nếu bạn chưa rõ tác dụng.
 
 Kiểm tra Windows và tài nguyên bằng PowerShell:
 
@@ -147,7 +147,7 @@ git status
 git log --oneline -n 5
 ```
 
-**Phân biệt ba đăng nhập:**
+Bạn sẽ gặp ba kiểu đăng nhập khác nhau:
 
 - Git/GitHub dùng để clone, pull, push repository.
 - GitHub Copilot dùng tài khoản có quyền sử dụng Copilot.
@@ -191,7 +191,7 @@ Nếu Copilot chưa thấy file, kiểm tra bạn có mở **folder repository**
 
 ### GitHub Copilot CLI là tùy chọn
 
-Tên package và tham số CLI có thể thay đổi. Chỉ cài khi tài liệu GitHub hiện hành yêu cầu và luôn kiểm tra:
+Tên package và tham số CLI có thể thay đổi theo thời gian. Chỉ cài Copilot CLI nếu tài liệu GitHub hiện hành yêu cầu, rồi xem các tùy chọn đang có bằng:
 
 ```powershell
 copilot --help
@@ -247,7 +247,7 @@ Invoke-RestMethod -Method Post `
   -Body $body
 ```
 
-Kết quả API nằm trong `message.content`. Hãy xác nhận nội dung đó parse được thành JSON; đừng chỉ nhìn HTTP 200.
+Phần trả lời của model nằm trong `message.content`. Hãy thử parse nội dung đó thành JSON; HTTP 200 một mình chưa đủ để xác nhận kết quả đúng.
 
 ```powershell
 $response = Invoke-RestMethod -Method Post -Uri http://localhost:11434/api/chat -ContentType "application/json" -Body $body
@@ -265,7 +265,7 @@ docker run --rm curlimages/curl:8.12.1 `
 
 Nếu có JSON danh sách model, đường đi Docker → Windows host đã hoạt động.
 
-Nếu thất bại nhưng API localhost vẫn chạy, Ollama có thể chỉ listen trên loopback. Có thể đặt biến user-scope rồi **Quit Ollama hoàn toàn** ở system tray và mở lại:
+Nếu lệnh trên Windows chạy được nhưng lệnh trong container thì không, Ollama có thể chỉ đang lắng nghe trên loopback. Bạn có thể đặt biến ở phạm vi user, sau đó **thoát hẳn Ollama** từ system tray rồi mở lại:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("OLLAMA_HOST", "0.0.0.0:11434", "User")
@@ -369,7 +369,7 @@ Không cần output giống từng ký tự trong bài; cần đúng ý nghĩa: 
 
 ## Kết luận và bước tiếp theo
 
-Bạn đã tạo nền tảng có thể đo được thay vì “cài xong theo cảm giác”: WSL2 hoạt động, Docker chạy container, Git quản lý repository, VS Code mở đúng workspace và Ollama phản hồi cả từ host lẫn container. Đây là điều kiện để lỗi ở các bài sau có thể được khoanh vùng.
+Đến đây, bạn đã có một nền có thể kiểm chứng: WSL2 hoạt động, Docker chạy container, Git quản lý repository, VS Code mở đúng workspace và Ollama phản hồi từ cả Windows lẫn container. Nếu bài sau gặp lỗi, bạn có thể bắt đầu kiểm tra đúng phần thay vì thử mọi thứ cùng lúc.
 
 Ở [Bài 3/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare.html), chúng ta kết nối GitHub Pages với custom domain qua Cloudflare, bật HTTPS và xử lý trường hợp sitemap vẫn trỏ về `github.io`.
 

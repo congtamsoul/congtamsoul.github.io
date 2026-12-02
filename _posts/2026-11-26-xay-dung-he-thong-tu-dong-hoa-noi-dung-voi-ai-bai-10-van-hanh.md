@@ -22,9 +22,9 @@ summary: "Đưa toàn pipeline vào production có kiểm soát: chạy tuần t
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-10-van-hanh.html
 ---
-Một workflow chạy thành công một lần chưa phải production. Máy Windows có thể reboot, Ollama khởi động chậm, token hết hạn, API trả 429 hoặc hai schedule chồng lên nhau. Bài cuối ghép CTS-60, đặt khóa execution, tạo runbook backup/restore và đưa ra checklist để bạn biết lúc nào hệ thống thực sự sẵn sàng.
+Workflow chạy thành công một lần chưa có nghĩa là đã sẵn sàng cho production. Windows có thể khởi động lại, Ollama lên chậm, token hết hạn, API trả 429 hoặc hai lịch chạy trùng nhau. Ở bài cuối, mình sẽ ghép CTS-60, ngăn các execution chồng lấn, chuẩn bị runbook backup/restore và lập checklist để bạn xác nhận hệ thống đã sẵn sàng.
 
-**Tóm tắt nhanh:** CTS-60 chạy một bài mỗi tuần theo `Asia/Ho_Chi_Minh`, nhưng trước hết phải qua manual dry run. Workflow acquire lock, kiểm tra health, ingest sitemap, chọn candidate, generate, chờ approval, gọi LinkedIn/Facebook độc lập, verify publication rồi release lock. Không có candidate là kết quả bình thường, không phải lỗi.
+**Tóm tắt nhanh:** CTS-60 chạy mỗi tuần một bài theo `Asia/Ho_Chi_Minh`, sau khi vượt qua manual dry run. Workflow lấy lock, kiểm tra health, ingest sitemap, chọn bài, tạo nội dung, chờ duyệt, gọi publisher LinkedIn và Facebook riêng, xác minh kết quả rồi nhả lock. Không tìm thấy bài phù hợp là kết quả bình thường, không phải lỗi.
 
 **Series 10 bài:**
 
@@ -96,7 +96,7 @@ WHERE content.pipeline_locks.expires_at < now()
 RETURNING lock_name, owner_trace_id, expires_at;
 ```
 
-Nếu không trả row, execution khác đang giữ lock: tạo run status `blocked` rồi kết thúc. TTL hai giờ là ví dụ; đặt lớn hơn thời gian chạy xấu nhất đã đo, không phải thời gian bạn mong muốn.
+Nếu câu lệnh không trả row, một execution khác đang giữ lock. Hãy ghi run ở trạng thái `blocked` rồi kết thúc execution hiện tại. TTL hai giờ chỉ là ví dụ; hãy đặt dài hơn thời gian chạy lâu nhất bạn đã đo, thay vì chọn theo ước lượng mong muốn.
 
 Release chỉ khi đúng owner:
 
@@ -144,7 +144,7 @@ Manual/Schedule
   -> Release lock
 ```
 
-Với **manual approval**, CTS-60 không nên giữ execution/lock 72 giờ. Nó tạo approval, cập nhật `waiting_approval`, release lock và dừng. Khi approval được chấp nhận, CTS-40 gọi một workflow `CTS-61-Resume-Approved` hoặc gọi hai publisher theo cùng guard. Nếu muốn giữ đúng 10 workflow tên chính, logic resume có thể nằm trong CTS-40, nhưng vẫn phải acquire lock ngắn trước publish.
+Khi cần **manual approval**, CTS-60 không nên giữ execution hoặc lock suốt 72 giờ. Hãy tạo approval, đặt trạng thái `waiting_approval`, nhả lock rồi kết thúc. Khi bạn duyệt, CTS-40 có thể gọi workflow `CTS-61-Resume-Approved` hoặc gọi hai publisher sau khi kiểm tra cùng các điều kiện. Nếu muốn giữ đúng 10 workflow chính, có thể đặt logic resume trong CTS-40; dù chọn cách nào, vẫn cần lấy lock ngắn trước khi publish.
 
 Không bật auto approval ngay từ đầu. Chỉ cân nhắc khi prompt/output đã được quan sát đủ lâu, phạm vi nội dung thấp rủi ro và vẫn có kill switch. Auto approval không được bỏ asset hash/expiry.
 
@@ -159,7 +159,7 @@ CTS-60 kiểm tra trước khi generate/publish:
 5. Kiểm tra credential reference tồn tại bằng cấu hình workflow; không in secret.
 6. Với publisher, có thể dùng endpoint read-only phù hợp để xác minh auth nếu API/rate limit cho phép.
 
-Nếu `/health` 200 nhưng `/readyz` 503, process Gateway sống nhưng Ollama chưa sẵn sàng. Dừng trước AI call; không chuyển sang mock trong production.
+Nếu `/health` trả 200 nhưng `/readyz` trả 503, Gateway vẫn chạy nhưng Ollama chưa sẵn sàng. Hãy dừng trước bước gọi AI; không chuyển sang mock khi đang chạy production.
 
 ### Verify publication và tổng hợp trạng thái
 
@@ -240,7 +240,7 @@ Write-Host "N8N_ENCRYPTION_KEY is NOT included. Verify it exists in your passwor
 
 Điều chỉnh user/database theo `.env`. Folder `backups/` phải nằm trong `.gitignore` và nên được copy sang storage mã hóa khác.
 
-Backup chỉ đáng tin khi restore được. Restore test vào database/container tạm, không đè database đang chạy. Tối thiểu kiểm tra:
+Backup chỉ có giá trị khi bạn đã thử khôi phục được. Hãy restore vào database hoặc container tạm, tuyệt đối không ghi đè database đang chạy. Tối thiểu, hãy kiểm tra:
 
 - `pg_restore --list` đọc được dump;
 - restore vào database tạm không lỗi;
@@ -252,7 +252,7 @@ Không commit dump hoặc encryption key.
 
 ### Phục hồi sau reboot Windows
 
-Sau reboot, kiểm tra theo thứ tự từ dưới lên:
+Sau khi Windows khởi động lại, kiểm tra từng lớp từ hạ tầng lên:
 
 ```powershell
 wsl --status
@@ -270,7 +270,7 @@ curl.exe -I https://n8n.<YOUR_DOMAIN>
 - Cloudflared container: kiểm tra profile edge và logs.
 - VS Code Remote Tunnel: `code tunnel status`; nếu dùng service, kiểm tra service.
 
-Chỉ sau khi preflight pass mới chạy manual execution. Schedule có thể bị trễ trong lúc host offline; thiết kế không được “catch up” bằng cách đăng nhiều bài cùng lúc trừ khi bạn chủ động chọn.
+Chỉ sau khi preflight pass mới chạy manual execution. Lịch chạy có thể trễ khi host offline. Đừng để hệ thống tự “catch up” bằng cách đăng dồn nhiều bài, trừ khi bạn đã chủ động chọn cách vận hành đó.
 
 ## Troubleshooting thực tế và lỗi thường gặp
 
@@ -404,8 +404,8 @@ Bạn đã hoàn thành project khi có bằng chứng cho tất cả điều ki
 
 ## Kết luận
 
-Hệ thống hoàn chỉnh không phải một workflow khổng lồ mà là chuỗi thành phần có contract rõ ràng: website cung cấp canonical source, PostgreSQL giữ state, n8n điều phối, AI Gateway cô lập model, approval khóa nội dung và publisher chịu trách nhiệm từng nền tảng. Khi một bước lỗi, trace ID và publication state cho phép tiếp tục đúng chỗ thay vì chạy lại mọi thứ.
+Một hệ thống hoàn chỉnh không cần gom mọi thứ vào một workflow khổng lồ. Mỗi thành phần có vai trò và contract riêng: website cung cấp nguồn canonical, PostgreSQL lưu state, n8n điều phối, AI Gateway quản lý model, approval khóa bản nội dung được duyệt, còn mỗi publisher theo dõi nền tảng của mình. Khi có lỗi, trace ID và trạng thái publication giúp bạn tiếp tục từ đúng chỗ thay vì chạy lại toàn bộ quy trình.
 
-Sau bài này, hành động phù hợp không phải bật schedule ngay. Hãy chạy lại **toàn bộ ma trận test**, lưu bằng chứng vào `docs/e2e-test-report.md`, tạo backup có restore test và chỉ kích hoạt CTS-60 khi mọi mục bắt buộc đã quan sát được. Bạn sẽ chọn manual approval lâu dài, hay chỉ cân nhắc auto approval sau khi đã có đủ lịch sử vận hành?
+Sau bài này, đừng vội bật schedule. Hãy chạy lại **toàn bộ ma trận test**, lưu bằng chứng vào `docs/e2e-test-report.md`, tạo backup rồi thử restore. Chỉ kích hoạt CTS-60 khi bạn đã kiểm tra được tất cả điều kiện bắt buộc. Manual approval có thể tiếp tục là cách làm lâu dài; chỉ cân nhắc auto approval khi đã có đủ dữ liệu vận hành và vẫn giữ được cơ chế dừng.
 
 **Tài liệu chính thức nên đối chiếu:** [n8n error handling](https://docs.n8n.io/flow-logic/error-handling/), [n8n execution data](https://docs.n8n.io/hosting/scaling/execution-data/), [PostgreSQL backup/restore](https://www.postgresql.org/docs/current/backup.html), [Docker restart policy](https://docs.docker.com/engine/containers/start-containers-automatically/), [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/).

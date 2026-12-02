@@ -22,9 +22,9 @@ summary: "Bản đồ toàn hệ thống AI Content Factory tự host, từ bài
 redirect_from:
 - /posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-1-kien-truc.html
 ---
-Bạn có một blog kỹ thuật với nhiều bài cũ hữu ích, nhưng mỗi lần chia sẻ lại lên Facebook hoặc LinkedIn đều phải mở bài, đọc lại, rút ý, sửa giọng văn rồi đăng thủ công. Làm một bài không khó; lặp lại việc đó hàng tuần mới là vấn đề. Series này xây một **AI Content Factory tự host** trên máy Windows tại nhà: hệ thống tự tìm bài, tạo nội dung phù hợp từng nền tảng, chờ duyệt và chỉ đăng khi đủ điều kiện an toàn.
+Bạn có một blog kỹ thuật với nhiều bài viết hữu ích, nhưng muốn chia sẻ lại lên Facebook hay LinkedIn thì vẫn phải mở từng bài, đọc lại, chọn ý, sửa giọng văn rồi đăng bằng tay. Một lần làm không mất nhiều thời gian; phải lặp lại việc ấy mỗi tuần mới thành gánh nặng. Trong series này, mình sẽ dựng một **AI Content Factory tự host** trên máy Windows: hệ thống tìm bài, soạn nội dung riêng cho từng nền tảng, chờ bạn duyệt rồi mới đăng.
 
-**Tóm tắt nhanh:** n8n là bộ điều phối, PostgreSQL là sổ trạng thái, Ollama là AI runtime chạy local, AI Gateway là lớp trung gian, Docker cô lập dịch vụ, GitHub Copilot hỗ trợ phát triển và Cloudflare bảo vệ đường truy cập từ Internet. Sau 10 bài, bạn có một pipeline chạy theo lịch nhưng vẫn có approval, chống đăng trùng, retry và rollback.
+**Tóm tắt nhanh:** n8n điều phối các bước; PostgreSQL lưu trạng thái; Ollama chạy model AI trên máy; AI Gateway làm lớp trung gian; Docker tách riêng dịch vụ; GitHub Copilot hỗ trợ lúc phát triển; Cloudflare bảo vệ đường truy cập từ Internet. Sau 10 bài, bạn sẽ có pipeline chạy theo lịch, có bước duyệt, có cơ chế tránh đăng trùng, retry và rollback.
 
 **Series 10 bài:**
 
@@ -43,13 +43,13 @@ Bạn có một blog kỹ thuật với nhiều bài cũ hữu ích, nhưng mỗ
 
 ### Bài toán thực tế
 
-Một quy trình đăng bài thủ công thường có sáu bước: tìm bài phù hợp, lấy nội dung, tóm tắt, viết bản Facebook, viết bản LinkedIn và kiểm tra đã đăng hay chưa. Khi chỉ nối các node n8n liên tiếp mà không lưu trạng thái, hệ thống rất dễ gặp ba lỗi:
+Một lần đăng bài thủ công thường gồm sáu việc: tìm bài, lấy nội dung, tóm tắt, viết bản Facebook, viết bản LinkedIn rồi kiểm tra xem bài đã đăng chưa. Nếu chỉ nối các node n8n mà không lưu trạng thái, sớm muộn bạn cũng gặp những tình huống như:
 
 - một bài được tạo nội dung nhiều lần;
 - LinkedIn đăng thành công nhưng Facebook thất bại, lần chạy sau đăng trùng LinkedIn;
 - AI hoặc API chậm làm workflow dừng giữa chừng mà không biết tiếp tục từ đâu.
 
-Vì vậy mục tiêu không phải “cho AI tự đăng mọi thứ”. Mục tiêu là một dây chuyền **có trạng thái, có bằng chứng, có điểm dừng và có thể phục hồi**.
+Mục tiêu ở đây không phải để AI tự đăng mọi thứ. Ta cần một quy trình **lưu được trạng thái, ghi lại bằng chứng, biết dừng đúng lúc và có thể phục hồi**.
 
 ### Kết quả cuối series
 
@@ -95,7 +95,7 @@ Bạn không cần biết Docker, API hay database trước khi bắt đầu. Ch
 <tr><td>approval</td><td>Quyết định duyệt một bản nội dung cụ thể</td><td>AI không được tự ý đăng bản khác với bản đã duyệt</td></tr>
 </table>
 
-**GitHub Copilot và Ollama không thay thế nhau.** Copilot là *development agent*: đọc repository, đề xuất code, tạo hoặc sửa workflow qua MCP. Ollama là *production AI runtime*: nhận nội dung bài và tạo JSON cho Facebook/LinkedIn khi pipeline chạy. Khi máy đã vận hành ổn định, Copilot có thể đóng; Ollama vẫn phục vụ n8n.
+**GitHub Copilot và Ollama làm hai việc khác nhau.** Copilot là *development agent*: đọc repository, đề xuất code, tạo hoặc sửa workflow qua MCP. Ollama là *production AI runtime*: khi pipeline chạy, nó nhận nội dung bài và tạo JSON cho Facebook hoặc LinkedIn. Khi hệ thống đã ổn định, bạn có thể đóng Copilot; n8n vẫn cần Ollama để tạo nội dung.
 
 ## Kiến trúc mục tiêu
 
@@ -142,7 +142,7 @@ Các ranh giới an toàn bắt buộc:
 9. **Verify:** lưu `external_id`, URL nếu xác minh được và thời gian đăng.
 10. **Operate:** CTS-60 chạy hàng tuần; CTS-90 ghi lỗi đã che dữ liệu nhạy cảm.
 
-Nếu Facebook lỗi sau khi LinkedIn thành công, trạng thái trong bảng `publications` cho phép chỉ retry Facebook. Đây là khác biệt giữa automation “demo được” và automation “vận hành được”.
+Nếu LinkedIn đăng thành công nhưng Facebook lỗi, trạng thái trong bảng `publications` cho phép bạn chỉ chạy lại phần Facebook. Khả năng phục hồi riêng từng nền tảng là điều giúp automation dùng được trong vận hành, chứ không chỉ chạy tốt khi demo.
 
 ## Lập kế hoạch máy, chi phí và repository
 
@@ -152,7 +152,7 @@ Nếu Facebook lỗi sau khi LinkedIn thành công, trạng thái trong bảng `
 - **Dễ chịu hơn cho model 7B:** RAM 32 GB hoặc GPU có VRAM phù hợp.
 - **Máy yếu:** dùng model nhỏ hơn, rút ngắn nội dung đầu vào và chạy tuần tự.
 
-Đây là mức tham khảo, không phải cam kết hiệu năng. Tốc độ phụ thuộc CPU, GPU, RAM, model, context length và số dịch vụ chạy cùng lúc. Hãy đo trên máy thật bằng một bài mẫu trước khi bật lịch.
+Đây chỉ là cấu hình tham khảo, không đảm bảo một mức tốc độ cụ thể. Hiệu năng còn tùy CPU, GPU, RAM, model, context length và các dịch vụ đang chạy. Trước khi bật lịch, hãy thử một bài mẫu ngay trên máy của bạn để biết thời gian thực tế.
 
 ### Chi phí có thể phát sinh
 
@@ -261,7 +261,7 @@ Lệnh trên xóa thay đổi của commit cuối khỏi working tree. Không d�
 
 ## Kết luận và bước tiếp theo
 
-Kiến trúc của project xoay quanh ba nguyên tắc: **state nằm trong PostgreSQL, orchestration nằm trong n8n và AI provider nằm sau AI Gateway**. Publisher chỉ được dùng một generation đã duyệt và phải reserve trước khi gọi API. Nhờ vậy việc đổi model, retry một nền tảng hoặc rollback workflow không làm mất dấu bài đã đăng.
+Project dựa trên ba nguyên tắc: **PostgreSQL giữ trạng thái, n8n điều phối và AI Gateway đứng giữa workflow với model**. Publisher chỉ dùng generation đã được duyệt và phải tạo reservation trước khi gọi API. Cách làm này giúp bạn đổi model, chạy lại riêng một nền tảng hoặc rollback workflow mà vẫn giữ được dấu vết những bài đã đăng.
 
 Ở [Bài 2/10](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows.html), chúng ta chuẩn bị máy Windows với WSL2, Docker Desktop, Git, VS Code, GitHub Copilot và Ollama rồi chạy các command kiểm tra đầu tiên.
 
