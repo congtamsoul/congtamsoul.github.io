@@ -39,7 +39,7 @@ Bài trình bày của nhóm có 6 phần, và đây cũng là khung mình sẽ 
 | 5 | Data Architecture | Dữ liệu tổ chức thành entity nào, chạy qua hệ thống nào? |
 | 6 | Cần chốt để đi tiếp | Những gì phải được phê duyệt trước khi triển khai? |
 
-Trước khi đi vào chi tiết, nhóm viết một slide **tóm tắt cho lãnh đạo** gồm 6 ô: vấn đề, cách phân tích, cần dữ liệu gì, hiện trạng cần xác nhận, đo kết quả thế nào và cần duyệt gì. Kết quả cuối: mục tiêu đề xuất là *giảm tỷ lệ km rỗng chiều về từ 20% xuống 18%*, cần 21 nhóm data requirement, xuống chi tiết là 28 entity, 231 attribute, trong đó 29 CDE (Critical Data Element) phải có DQ rule.
+Trước khi đi vào chi tiết, nhóm viết một slide **tóm tắt cho lãnh đạo** gồm 6 ô: vấn đề, cách phân tích, cần dữ liệu gì, hiện trạng cần xác nhận, đo kết quả thế nào và cần duyệt gì. Kết quả cuối: mục tiêu đề xuất là *giảm tỷ lệ km rỗng chiều về từ % xuống %*, cần 21 nhóm data requirement, xuống chi tiết là 28 entity, 231 attribute, trong đó 29 CDE (Critical Data Element) phải có DQ rule.
 
 > **Mẹo:** Viết slide tóm tắt *sau cùng*, nhưng đặt nó *ở đầu*. Lãnh đạo chỉ cần đọc slide này là biết bạn xin gì.
 
@@ -59,10 +59,10 @@ Mục tiêu lớn là giảm CPO mà vẫn giao đúng hẹn. Từ đó nhóm r�
 
 | Thuật ngữ | Định nghĩa |
 |-----------|-----------|
-| Tuyến thiếu hàng | Dự báo chiều về còn trống từ 30% sức chở; từ 40% thì ưu tiên gọi trước |
+| Tuyến thiếu hàng | Dự báo chiều về còn trống từ % sức chở; từ % thì ưu tiên gọi trước |
 | Xe chạy rỗng | Chở dưới 10% sức chở (đề xuất, chờ duyệt) |
-| Xe chạy non tải | Chở từ 10% đến dưới 50%; theo dõi riêng |
-| Đủ dữ liệu để công bố | Có dữ liệu cho 95% quãng đường toàn tuyến và 90% ở mỗi hub |
+| Xe chạy non tải | Chở từ % đến dưới %; theo dõi riêng |
+| Đủ dữ liệu để công bố | Có dữ liệu cho % quãng đường toàn tuyến và % ở mỗi hub |
 
 Thêm hai quy ước nhỏ nhưng quyết định độ tin cậy: *sức chở* tính theo kg hoặc m³, cái nào đầy trước thì lấy cái đó; *đoạn nào thiếu lượt quét* thì không xếp loại rỗng hay đầy, chỉ ghi nhận là thiếu dữ liệu.
 
@@ -71,7 +71,7 @@ Thêm hai quy ước nhỏ nhưng quyết định độ tin cậy: *sức chở*
 Theo góc nhìn *Data Warehousing & BI*, nhóm thiết kế cây KPI gọn:
 
 - **Chỉ số chính:** Tỷ lệ km rỗng = km chạy rỗng / km chiều về đã biết xe chở bao nhiêu.
-- **Điều kiện công bố:** chỉ công bố khi độ phủ dữ liệu đạt ngưỡng 95% / 90%.
+- **Điều kiện công bố:** chỉ công bố khi độ phủ dữ liệu đạt ngưỡng % / %.
 - **Ba chỉ số báo sớm:** cơ hội đủ dữ liệu, cơ hội chuyển thành nhu cầu, hàng thực chở truy được về cơ hội.
 
 ### Định nghĩa đơn vị đo ở mức dữ liệu

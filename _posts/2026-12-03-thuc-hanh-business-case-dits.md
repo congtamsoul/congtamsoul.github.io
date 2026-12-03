@@ -21,7 +21,7 @@ redirect_from:
   - /posts/thuc-hanh-business-case-dits.html
 ---
 
-Học xong ITIL 4 Digital and IT Strategy (DITS), điều mình nhớ nhất không phải định nghĩa mà là 4 buổi làm assignment theo nhóm. Đề bài yêu cầu chọn một doanh nghiệp thật, đủ phức tạp, rồi đi trọn hành trình: chúng ta đang ở đâu, muốn đi đâu, đi bằng cách nào, và làm sao giữ được đà. Nhóm mình chọn **Công Tâm Beauty**, chuỗi bán lẻ mỹ phẩm chính hãng với hơn 100 cửa hàng, 700+ Beauty Advisor (BA), 200+ thương hiệu và khoảng 800K hội viên. Bài này mình ghi lại **cách làm**, theo đúng mạch slide, để sau này mang ra áp dụng cho chính công ty mình đang làm.
+Học xong ITIL 4 Digital and IT Strategy (DITS), điều mình nhớ nhất không phải định nghĩa mà là 4 buổi làm assignment theo nhóm. Đề bài yêu cầu chọn một doanh nghiệp thật, đủ phức tạp, rồi đi trọn hành trình: chúng ta đang ở đâu, muốn đi đâu, đi bằng cách nào, và làm sao giữ được đà. Nhóm mình chọn **Công Tâm**. Bài này mình ghi lại **cách làm**, theo đúng mạch slide, để sau này mang ra áp dụng cho chính công ty mình đang làm.
 
 **Tóm tắt nhanh:** Một business case DITS đi theo 5 chặng: Phân tích môi trường → Disruption & Định vị → Trọng tâm & Sáng kiến → Tầm nhìn & Triển khai → VUCA & Duy trì đà. Mỗi chặng có công cụ riêng, và output của chặng trước là input của chặng sau. Xuyên suốt tất cả là 7 nguyên tắc dẫn đường của ITIL 4.
 
@@ -49,9 +49,9 @@ Phác đủ 9 khối để hiểu doanh nghiệp tạo và thu giá trị thế 
 
 | Khối | Điểm đáng chú ý |
 |---|---|
-| Channels | Store ~60%, Shopee/Lazada ~15%, TikTok ~12%, Web/App ~13% |
-| Cost Structure | Hàng hóa 50%, Rent 15%, Labor 12%, Marketing 7%, IT 5%, Margin 11% |
-| Revenue Streams | Bán lẻ sản phẩm >95%, quảng cáo cho đối tác <5% |
+| Channels | Store ~%, Shopee/Lazada ~%, TikTok ~%, Web/App ~% |
+| Cost Structure | Hàng hóa %, Rent %, Labor %, Marketing %, IT %, Margin % |
+| Revenue Streams | Bán lẻ sản phẩm >%, quảng cáo cho đối tác <% |
 | Value Proposition | Hàng chính hãng, giá tốt, giao nhanh, tư vấn chuyên sâu |
 
 **Mẹo:** khi đọc BMC, hãy hỏi 4 câu: phân khúc khách nào có nguy cơ bị đối thủ số hóa lấy mất? Giá trị hiện tại có bị disrupt không? Hoạt động nào đang phụ thuộc con người mà số hóa được? Doanh thu/chi phí có cải thiện được nhờ digital không?
@@ -104,7 +104,7 @@ Mạch: quét môi trường → hiểu tác động → định vị → chọn
 | GenAI & Conversational Commerce | Ecosystem | Technological + Social |
 | Cross-Border E-Commerce | Market | Technological + Legal |
 
-**Bước 2 – Với mỗi disruption, trình bày theo cùng một khung:** cấp độ → gốc PESTLE → 3 cơ chế tác động cụ thể lên doanh nghiệp → nền tảng công nghệ đứng sau → số liệu thị trường → **ước tính tác động trực tiếp**. Ví dụ với livestream: USP "tư vấn BA tại cửa hàng" bị xói mòn, mất quyền sở hữu customer data trên TikTok Shop, và 27% chi phí rent + labor thành gánh nặng. Nhóm ước tính 15–20% doanh thu offline có thể mất trong 18 tháng nếu không có chiến lược omnichannel.
+**Bước 2 – Với mỗi disruption, trình bày theo cùng một khung:** cấp độ → gốc PESTLE → 3 cơ chế tác động cụ thể lên doanh nghiệp → nền tảng công nghệ đứng sau → số liệu thị trường → **ước tính tác động trực tiếp**. Ví dụ với livestream: USP "tư vấn BA tại cửa hàng" bị xói mòn, mất quyền sở hữu customer data trên TikTok Shop, và % chi phí rent + labor thành gánh nặng. Nhóm ước tính % doanh thu offline có thể mất trong 18 tháng nếu không có chiến lược omnichannel.
 
 **Bước 3 – Định vị chiến lược** bằng digital positioning tool: đặt doanh nghiệp và đối thủ trên ma trận, vẽ mũi tên hướng dịch chuyển. Công Tâm giữ lợi thế giá (nhãn riêng + tự động hóa) và bồi đắp thêm trải nghiệm để tiến về vùng "dẫn đầu kép".
 
@@ -199,7 +199,6 @@ Mạch: nhận diện 4 yếu tố VUCA → đề xuất cách xử lý → ch�
 - **Liệt kê công cụ mà không rút kết luận** – slide PESTLE, 5 Forces ban đầu chỉ là danh sách. Cách sửa: mỗi slide phân tích phải kết bằng một câu "điểm chốt" dẫn sang bước sau.
 - **Mục tiêu viết như khẩu hiệu** – "dẫn đầu về niềm tin" không đo được. Cách sửa: viết lại theo OKR, có con số và mốc năm.
 - **Sáng kiến thiếu yếu tố con người** – 5 sáng kiến đều nặng công nghệ. Cách sửa: bổ sung reskilling/workforce và gắn KPI số cho tuyến đầu.
-- **Số liệu và đánh số slide không nhất quán** – vài slide còn ghi "9/36", "27/36" từ bản cũ. Lỗi nhỏ nhưng làm giảm độ tin cậy khi trình bày cho lãnh đạo.
 
 ## Áp dụng cho công ty thật: checklist mình sẽ dùng
 
