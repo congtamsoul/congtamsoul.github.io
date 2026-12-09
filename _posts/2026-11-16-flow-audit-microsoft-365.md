@@ -460,7 +460,7 @@ function Import-AuditGraphModule {
     }
     $extra = @(
         (Join-Path $HOME 'Documents\PowerShell\Modules'),
-        (Join-Path $HOME 'OneDrive - Home Credit International a.s\Documents\PowerShell\Modules')
+        (Join-Path $HOME 'OneDrive\Documents\PowerShell\Modules')
     )
     foreach ($p in $extra) { if ($p -and -not ($paths -contains $p)) { $paths += $p } }
 
