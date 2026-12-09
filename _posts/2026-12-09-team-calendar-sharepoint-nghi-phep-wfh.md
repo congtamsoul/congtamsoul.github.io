@@ -97,7 +97,7 @@ Từ giờ, cả team mở kênh Teams là thấy ngay tab lịch, không cần 
 
 Công cụ chỉ phát huy tác dụng khi mọi người ghi lịch giống nhau. Team mình thống nhất vài quy ước đơn giản:
 
-- **Tên sự kiện:** `Tên - Loại`, ví dụ `Phong - WFH`, `Trang AL`.
+- **Tên sự kiện:** `Tên - Loại`, ví dụ `Phuc - WFH`, `Kien AL`.
 - **Loại nghỉ:** `WFH` (làm việc tại nhà), `AL` (nghỉ phép năm). Có thể thêm `SL` (nghỉ ốm), `Training`, `Onsite` nếu cần.
 - **Nghỉ nhiều ngày:** tạo một sự kiện kéo dài, đánh dấu **All Day Event**, không tạo từng ngày.
 - **Lịch lặp lại:** ai WFH cố định một ngày mỗi tuần thì dùng **Recurrence** để khỏi tạo lại.
@@ -111,7 +111,6 @@ Cách tạo sự kiện: bấm vào ô ngày trên Calendar → nhập thông ti
 
 Nhìn vào lịch tháng 12 của team, mọi người thấy ngay:
 
-- Một bạn WFH cố định thứ Tư hằng tuần, nên việc cần có mặt tại văn phòng sẽ dời sang ngày khác.
 - Quản lý nghỉ phép dài cuối năm, team biết trước để chốt các việc cần duyệt.
 - Có ngày hai người cùng WFH, team chủ động phân người trực tại văn phòng.
 
