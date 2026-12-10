@@ -129,8 +129,8 @@
 
   function giscusThemeUrl(theme) {
     return theme === "light"
-      ? "https://congtamsoul.github.io/assets/giscus-light.css"
-      : "https://congtamsoul.github.io/assets/giscus-dark.css";
+      ? "https://congtamsoul.com/assets/giscus-light.css"
+      : "https://congtamsoul.com/assets/giscus-dark.css";
   }
 
   function applyGiscusTheme(theme) {
