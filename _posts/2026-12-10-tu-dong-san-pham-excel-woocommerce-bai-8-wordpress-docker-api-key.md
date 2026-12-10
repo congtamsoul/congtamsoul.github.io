@@ -3,7 +3,7 @@ layout: post
 title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 8/11 - Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401"
 seo_title: "WordPress WooCommerce trên Docker và lỗi 401 API"
 description: "Dựng WordPress, WooCommerce bằng Docker, tạo API key, Application Password và xử lý lỗi 401 khi gọi WooCommerce REST API."
-date: 2026-12-12
+date: 2026-12-10
 author: "Tam Nguyen"
 reading_time: 10
 topic: dx

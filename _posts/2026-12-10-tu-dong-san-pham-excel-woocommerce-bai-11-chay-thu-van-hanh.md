@@ -3,7 +3,7 @@ layout: post
 title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 11/11 - Chạy thử, vận hành hằng ngày và xử lý lỗi"
 seo_title: "Chạy thử và vận hành n8n nhập sản phẩm WooCommerce"
 description: "Quy trình chạy thử 3 vòng, vận hành hằng ngày, chống trùng SKU và các lỗi thực tế khi tự động tạo sản phẩm WooCommerce."
-date: 2026-12-15
+date: 2026-12-10
 author: "Tam Nguyen"
 reading_time: 8
 topic: dx

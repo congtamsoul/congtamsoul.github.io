@@ -3,7 +3,7 @@ layout: post
 title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 10/11 - Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow"
 seo_title: "Prompt GitHub Copilot tạo n8n workflow qua MCP"
 description: "Bật n8n MCP cho dự án mới trong VS Code và bộ 6 prompt để GitHub Copilot tạo toàn bộ workflow nhập sản phẩm WooCommerce."
-date: 2026-12-14
+date: 2026-12-10
 author: "Tam Nguyen"
 reading_time: 10
 topic: dx

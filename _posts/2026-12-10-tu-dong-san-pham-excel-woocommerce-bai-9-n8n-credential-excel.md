@@ -3,7 +3,7 @@ layout: post
 title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 9/11 - Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm"
 seo_title: "Thêm WooCommerce key vào n8n và chuẩn bị Excel"
 description: "Tạo credential trong n8n, chạy workflow kiểm tra, cho n8n đọc thư mục Excel và chuẩn bị file Excel 30 cột cùng ảnh sản phẩm."
-date: 2026-12-13
+date: 2026-12-10
 author: "Tam Nguyen"
 reading_time: 9
 topic: dx

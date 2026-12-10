@@ -3,7 +3,7 @@ layout: post
 title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 7/11 - Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n"
 seo_title: "Tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n"
 description: "Tổng quan dự án dùng n8n, Docker và GitHub Copilot để tự động tạo sản phẩm WooCommerce từ file Excel chỉ bằng một cú bấm."
-date: 2026-12-11
+date: 2026-12-10
 author: "Tam Nguyen"
 reading_time: 7
 topic: dx
