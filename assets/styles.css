@@ -490,6 +490,110 @@ body > div[id^="goog-"] { display: none !important; height: 0 !important; }
 
 .link-more { color: var(--accent); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
 
+.contact-page-header {
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.contact-page-header h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.contact-page-header p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.contact-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.contact-method {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  transition: 0.2s;
+}
+
+.contact-method:hover,
+.contact-method:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.contact-method-label {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.contact-method strong {
+  color: var(--text);
+  font-size: 17px;
+}
+
+.contact-method-action {
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.contact-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 28px;
+  align-items: center;
+  margin-top: 32px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.contact-request h2 {
+  margin: 8px 0 10px;
+  font-size: 25px;
+  letter-spacing: -0.02em;
+}
+
+.contact-request p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.contact-form-status {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+}
+
+.contact-form-status strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.contact-form-status .btn {
+  margin-top: 16px;
+}
+
 /* ----------------------------------------------------------------- Cards */
 .card-grid {
   display: grid;
@@ -983,6 +1087,7 @@ html[data-theme="light"] .comments-section .giscus { background: var(--bg-card);
     grid-template-columns: 1fr;
     gap: 24px;
   }
+  .contact-request { grid-template-columns: 1fr; padding: 20px; }
   .about-intro { position: static; }
   .value-list {
     grid-template-columns: 1fr;
