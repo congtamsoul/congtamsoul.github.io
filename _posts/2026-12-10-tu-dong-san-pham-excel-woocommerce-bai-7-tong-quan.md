@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 7/11 - Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n"
+title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 6/10 - Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n"
 seo_title: "Tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n"
 description: "Tổng quan dự án dùng n8n, Docker và GitHub Copilot để tự động tạo sản phẩm WooCommerce từ file Excel chỉ bằng một cú bấm."
 date: 2026-12-10
@@ -22,11 +22,24 @@ redirect_from:
   - /posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html
 ---
 
+### Toàn bộ series 10 bài
+
+- [Bài 1/10 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/)
+- [Bài 2/10 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/)
+- [Bài 3/10 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/)
+- [Bài 4/10 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/)
+- [Bài 5/10 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)
+- **Bài 6/10 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n** — đang đọc
+- [Bài 7/10 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html)
+- [Bài 8/10 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
+- [Bài 9/10 — Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-10-mcp-prompt-copilot.html)
+- [Bài 10/10 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
+
 Một cửa hàng máy tính mỗi tuần nhập về vài chục mẫu laptop mới. Với mỗi mẫu, nhân viên phải mở WordPress, gõ tên, dán giá, dán thông số, chọn danh mục, upload ảnh, rồi soạn phần mô tả dài gồm tổng quan, ưu điểm, đối tượng phù hợp và kết luận. Một sản phẩm mất 15 đến 20 phút, và chỉ cần sơ ý là giá hoặc mã SKU bị gõ sai. Trong khi đó, toàn bộ thông tin này **đã nằm sẵn trong một file Excel**.
 
-Từ bài này, mình bắt đầu phần thứ hai của series: dùng lại toàn bộ môi trường đã dựng ở Bài 1 đến Bài 6 để làm một hệ thống mới. Hệ thống đọc file Excel, tự ghép nội dung, upload ảnh và tạo sản phẩm WooCommerce ở trạng thái **Bản nháp**, chỉ với một cú bấm trong n8n.
+Từ bài này, mình bắt đầu phần thứ hai của series: dùng lại toàn bộ môi trường đã dựng ở Bài 1 đến Bài 5 để làm một hệ thống mới. Hệ thống đọc file Excel, tự ghép nội dung, upload ảnh và tạo sản phẩm WooCommerce ở trạng thái **Bản nháp**, chỉ với một cú bấm trong n8n.
 
-**Tóm tắt nhanh:** Bài 7 đến Bài 11 hướng dẫn dựng WordPress + WooCommerce thử nghiệm trên Docker, kết nối với n8n và dùng GitHub Copilot qua n8n MCP để tự tạo các workflow. Kết quả cuối cùng: bạn điền sản phẩm vào Excel, bấm **Execute Workflow**, sản phẩm xuất hiện trên website dưới dạng bản nháp chờ duyệt.
+**Tóm tắt nhanh:** Bài 6 đến Bài 10 hướng dẫn dựng WordPress + WooCommerce thử nghiệm trên Docker, kết nối với n8n và dùng GitHub Copilot qua n8n MCP để tự tạo các workflow. Kết quả cuối cùng: bạn điền sản phẩm vào Excel, bấm **Execute Workflow**, sản phẩm xuất hiện trên website dưới dạng bản nháp chờ duyệt.
 
 ## Bối cảnh: vì sao mình làm dự án này
 
@@ -63,36 +76,35 @@ Ngoài ra còn workflow **HPC-00** dùng để kiểm tra kết nối WooCommerc
 
 <table>
 <tr><th>Thành phần</th><th>Vai trò</th><th>Chạy ở đâu</th></tr>
-<tr><td>n8n</td><td>Chạy các workflow</td><td>Docker, đã cài ở Bài 4</td></tr>
+<tr><td>n8n</td><td>Chạy các workflow</td><td>Docker, đã cài ở Bài 3</td></tr>
 <tr><td>WordPress + WooCommerce</td><td>Website bán hàng thử nghiệm (LAB)</td><td>Docker, cổng 8088</td></tr>
 <tr><td>MariaDB</td><td>Database của WordPress</td><td>Docker</td></tr>
 <tr><td>Caddy</td><td>Bật HTTPS nội bộ cho WordPress, bắt buộc để WooCommerce chấp nhận API key</td><td>Docker, cổng 8443</td></tr>
 <tr><td>Excel + thư mục ảnh</td><td>Nguồn dữ liệu sản phẩm</td><td>Ổ D: của máy Windows</td></tr>
-<tr><td>VS Code + GitHub Copilot</td><td>Tạo và sửa workflow qua n8n MCP</td><td>Máy Windows, đã cấu hình ở Bài 5</td></tr>
+<tr><td>VS Code + GitHub Copilot</td><td>Tạo và sửa workflow qua n8n MCP</td><td>Máy Windows, đã cấu hình ở Bài 4</td></tr>
 </table>
 
 ## Bạn cần chuẩn bị gì trước
 
 Phần này **không cài lại** những gì đã có ở các bài trước. Bạn cần hoàn thành:
 
-- [Bài 1 — Tổng quan kiến trúc hệ thống](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-1-kien-truc/): hiểu cách các thành phần ghép với nhau.
-- [Bài 2 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/): Docker Desktop, Git, VS Code, PowerShell.
-- [Bài 3 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/): domain để truy cập n8n từ xa.
-- [Bài 4 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/): đây là n8n mà dự án này sẽ dùng.
-- [Bài 5 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/): để Copilot tạo workflow trực tiếp trên n8n.
-- [n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/): giúp n8n lưu dữ liệu ổn định.
+- [Bài 1 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/): Docker Desktop, Git, VS Code, PowerShell.
+- [Bài 2 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/): domain để truy cập n8n từ xa.
+- [Bài 3 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/): đây là n8n mà dự án này sẽ dùng.
+- [Bài 4 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/): để Copilot tạo workflow trực tiếp trên n8n.
+- [Bài 5 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/): giúp n8n lưu dữ liệu ổn định.
 
-> **Lưu ý:** Nếu bạn cài n8n theo cách khác, vẫn làm theo được. Bạn chỉ cần biết tên container n8n và tên Docker network của nó. Bài 8 có hướng dẫn cách kiểm tra.
+> **Lưu ý:** Nếu bạn cài n8n theo cách khác, vẫn làm theo được. Bạn chỉ cần biết tên container n8n và tên Docker network của nó. Bài 7 có hướng dẫn cách kiểm tra.
 
 ## Lộ trình 5 bài tiếp theo
 
 <table>
 <tr><th>Bài</th><th>Nội dung</th><th>Kết quả sau bài</th></tr>
-<tr><td>7</td><td>Tổng quan dự án</td><td>Hiểu kiến trúc và chuẩn bị</td></tr>
-<tr><td>8</td><td>WordPress, WooCommerce trên Docker, API key, xử lý lỗi 401</td><td>Gọi được WooCommerce API, trả về 200</td></tr>
-<tr><td>9</td><td>Thêm key vào n8n, chuẩn bị Excel và ảnh</td><td>n8n có credential và đọc được file Excel</td></tr>
-<tr><td>10</td><td>Bật n8n MCP, bộ prompt GitHub Copilot</td><td>Có đủ workflow HPC-00 đến HPC-60</td></tr>
-<tr><td>11</td><td>Chạy thử, vận hành, xử lý lỗi</td><td>Bấm 1 lần, sản phẩm lên website</td></tr>
+<tr><td>6</td><td>Tổng quan dự án</td><td>Hiểu kiến trúc và chuẩn bị</td></tr>
+<tr><td>7</td><td>WordPress, WooCommerce trên Docker, API key, xử lý lỗi 401</td><td>Gọi được WooCommerce API, trả về 200</td></tr>
+<tr><td>8</td><td>Thêm key vào n8n, chuẩn bị Excel và ảnh</td><td>n8n có credential và đọc được file Excel</td></tr>
+<tr><td>9</td><td>Bật n8n MCP, bộ prompt GitHub Copilot</td><td>Có đủ workflow HPC-00 đến HPC-60</td></tr>
+<tr><td>10</td><td>Chạy thử, vận hành, xử lý lỗi</td><td>Bấm 1 lần, sản phẩm lên website</td></tr>
 </table>
 
 ## Nguyên tắc an toàn của dự án
@@ -107,32 +119,18 @@ Phần này **không cài lại** những gì đã có ở các bài trước. B
 
 ## Những lỗi mình đã gặp
 
-- **Mất cả buổi với lỗi 401 Unauthorized.** Key và Secret đều đúng nhưng WooCommerce vẫn từ chối. Nguyên nhân nằm ngay trong mã nguồn WooCommerce, mình kể chi tiết ở Bài 8.
+- **Mất cả buổi với lỗi 401 Unauthorized.** Key và Secret đều đúng nhưng WooCommerce vẫn từ chối. Nguyên nhân nằm ngay trong mã nguồn WooCommerce, mình kể chi tiết ở Bài 7.
 - **Định hướng sai từ đầu.** Mình định dùng AI viết mô tả, rồi nhận ra Excel đã có sẵn nội dung, thêm AI là thừa.
-- **Một sản phẩm bị gán nhầm SKU.** Khi chạy nhiều sản phẩm, một bản nháp mang SKU của sản phẩm khác. Bài 11 có cách phòng tránh.
+- **Một sản phẩm bị gán nhầm SKU.** Khi chạy nhiều sản phẩm, một bản nháp mang SKU của sản phẩm khác. Bài 10 có cách phòng tránh.
 
 ## Kết luận
 
-Nếu bạn đã có n8n chạy bằng Docker từ các bài trước, bạn chỉ còn cách hệ thống tự động nhập sản phẩm vài buổi tối. Hãy kiểm tra lại 6 bài chuẩn bị môi trường ở trên, rồi chuyển sang Bài 8 để dựng WordPress LAB.
+Nếu bạn đã có n8n chạy bằng Docker từ các bài trước, bạn chỉ còn cách hệ thống tự động nhập sản phẩm vài buổi tối. Hãy kiểm tra lại 5 bài chuẩn bị môi trường ở trên, rồi chuyển sang Bài 7 để dựng WordPress LAB.
 
 Còn bạn, cửa hàng hoặc công ty của bạn đang mất bao nhiêu thời gian mỗi tuần cho việc nhập liệu lặp lại? Chia sẻ ở phần bình luận nhé.
 
-⬅️ Bài trước: [Bài 6/11 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)  
-➡️ Bài tiếp theo: [Bài 8/11 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html)
-
-### Toàn bộ series 11 bài
-
-- [Bài 1/11 — Tổng quan kiến trúc hệ thống](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-1-kien-truc/)
-- [Bài 2/11 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/)
-- [Bài 3/11 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/)
-- [Bài 4/11 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/)
-- [Bài 5/11 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/)
-- [Bài 6/11 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)
-- **Bài 7/11 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n** — đang đọc
-- [Bài 8/11 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html)
-- [Bài 9/11 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
-- [Bài 10/11 — Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-10-mcp-prompt-copilot.html)
-- [Bài 11/11 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
+⬅️ Bài trước: [Bài 5/10 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)<br>
+➡️ Bài tiếp theo: [Bài 7/10 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html)
 
 ### Bạn muốn triển khai cho cửa hàng hoặc doanh nghiệp của mình?
 

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 8/11 - Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401"
+title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 7/10 - Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401"
 seo_title: "WordPress WooCommerce trên Docker và lỗi 401 API"
 description: "Dựng WordPress, WooCommerce bằng Docker, tạo API key, Application Password và xử lý lỗi 401 khi gọi WooCommerce REST API."
 date: 2026-12-10
@@ -22,11 +22,24 @@ redirect_from:
   - /posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html
 ---
 
+### Toàn bộ series 10 bài
+
+- [Bài 1/10 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/)
+- [Bài 2/10 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/)
+- [Bài 3/10 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/)
+- [Bài 4/10 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/)
+- [Bài 5/10 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)
+- [Bài 6/10 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html)
+- **Bài 7/10 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401** — đang đọc
+- [Bài 8/10 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
+- [Bài 9/10 — Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-10-mcp-prompt-copilot.html)
+- [Bài 10/10 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
+
 Muốn thử tự động hóa với WooCommerce, điều đầu tiên mình làm **không phải** là kết nối thẳng vào website đang bán hàng. Một workflow chạy sai có thể tạo ra hàng chục sản phẩm rác hoặc ghi đè giá thật. Vì vậy mình dựng một bản WordPress + WooCommerce riêng trên Docker, gọi là **LAB**, để thoải mái thử, xóa và chạy lại.
 
 Bài này cũng là bài mình mất nhiều thời gian nhất: tạo API key xong, Key và Secret đều đúng, nhưng mọi request vẫn trả về `401`. Mình sẽ kể nguyên nhân và cách xử lý gọn nhất mà mình tìm ra.
 
-**Tóm tắt nhanh:** Dựng WordPress, MariaDB bằng Docker Compose, nối chung network với n8n, cài WooCommerce, tạo tài khoản `n8n-bot`, API key và Application Password. WooCommerce chỉ chấp nhận API key qua **HTTPS**, nên ta thêm Caddy với 4 dòng cấu hình để có HTTPS nội bộ. Phần phức tạp về chứng chỉ được xử lý ngay trong n8n flow ở Bài 9.
+**Tóm tắt nhanh:** Dựng WordPress, MariaDB bằng Docker Compose, nối chung network với n8n, cài WooCommerce, tạo tài khoản `n8n-bot`, API key và Application Password. WooCommerce chỉ chấp nhận API key qua **HTTPS**, nên ta thêm Caddy với 4 dòng cấu hình để có HTTPS nội bộ. Phần phức tạp về chứng chỉ được xử lý ngay trong n8n flow ở Bài 8.
 
 ## Bước 1: Tìm Docker network của n8n
 
@@ -190,7 +203,7 @@ if ( is_ssl() ) {
 
 Nghĩa là WooCommerce **chỉ chấp nhận Consumer Key/Secret khi request là HTTPS**. Trên HTTP, nó chuyển sang cơ chế OAuth 1.0a, phức tạp hơn nhiều. Vì vậy, sửa credential trong n8n bao nhiêu lần cũng không hết lỗi. Đó là lý do LAB cần Caddy.
 
-> **Về cách làm đơn giản hơn:** Lần đầu, mình còn cài chứng chỉ của Caddy vào container n8n và restart n8n. Bước đó phức tạp và ảnh hưởng hệ thống đang chạy, nên mình đã bỏ. Thay vào đó, chỉ cần bật **Ignore SSL Issues** trong node HTTP Request của n8n flow (Bài 9). Caddy thì vẫn cần, vì WooCommerce đòi request phải là HTTPS, nhưng chỉ với 4 dòng `Caddyfile` như ở Bước 2.
+> **Về cách làm đơn giản hơn:** Lần đầu, mình còn cài chứng chỉ của Caddy vào container n8n và restart n8n. Bước đó phức tạp và ảnh hưởng hệ thống đang chạy, nên mình đã bỏ. Thay vào đó, chỉ cần bật **Ignore SSL Issues** trong node HTTP Request của n8n flow (Bài 8). Caddy thì vẫn cần, vì WooCommerce đòi request phải là HTTPS, nhưng chỉ với 4 dòng `Caddyfile` như ở Bước 2.
 
 ## Bước 6: Kiểm tra API key qua HTTPS
 
@@ -221,22 +234,8 @@ Bạn đã có một website WooCommerce thử nghiệm, tách biệt khỏi web
 
 Bạn đã bao giờ gặp một lỗi mà mọi cấu hình đều "đúng" nhưng hệ thống vẫn từ chối chưa? Chia sẻ để mọi người cùng học nhé.
 
-⬅️ Bài trước: [Bài 7/11 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html)  
-➡️ Bài tiếp theo: [Bài 9/11 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
-
-### Toàn bộ series 11 bài
-
-- [Bài 1/11 — Tổng quan kiến trúc hệ thống](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-1-kien-truc/)
-- [Bài 2/11 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/)
-- [Bài 3/11 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/)
-- [Bài 4/11 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/)
-- [Bài 5/11 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/)
-- [Bài 6/11 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)
-- [Bài 7/11 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html)
-- **Bài 8/11 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401** — đang đọc
-- [Bài 9/11 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
-- [Bài 10/11 — Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-10-mcp-prompt-copilot.html)
-- [Bài 11/11 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
+⬅️ Bài trước: [Bài 6/10 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html)<br>
+➡️ Bài tiếp theo: [Bài 8/10 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
 
 ### Bạn muốn triển khai cho cửa hàng hoặc doanh nghiệp của mình?
 

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 10/11 - Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow"
+title: "Tự động tạo và đăng sản phẩm từ Excel lên WordPress WooCommerce - Bài 9/10 - Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow"
 seo_title: "Prompt GitHub Copilot tạo n8n workflow qua MCP"
 description: "Bật n8n MCP cho dự án mới trong VS Code và bộ 6 prompt để GitHub Copilot tạo toàn bộ workflow nhập sản phẩm WooCommerce."
 date: 2026-12-10
@@ -22,13 +22,26 @@ redirect_from:
   - /posts/tu-dong-san-pham-excel-woocommerce-bai-10-mcp-prompt-copilot.html
 ---
 
+### Toàn bộ series 10 bài
+
+- [Bài 1/10 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/)
+- [Bài 2/10 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/)
+- [Bài 3/10 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/)
+- [Bài 4/10 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/)
+- [Bài 5/10 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)
+- [Bài 6/10 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html)
+- [Bài 7/10 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html)
+- [Bài 8/10 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
+- **Bài 9/10 — Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow** — đang đọc
+- [Bài 10/10 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
+
 Lúc đầu mình định tự kéo thả từng node trong n8n. Nhưng workflow tạo sản phẩm có hơn 10 node, nhiều đoạn Code kiểm tra dữ liệu và rẽ nhánh, làm tay vừa lâu vừa dễ sai. Thay vào đó, mình viết prompt cho GitHub Copilot, để nó tạo, kiểm tra, chạy thử và tự sửa lỗi qua n8n MCP. Bài này gồm cách bật MCP cho dự án mới và bộ prompt mình đã dùng thật.
 
-**Tóm tắt nhanh:** Copy cấu hình `.vscode/mcp.json` từ [Bài 5](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/) sang dự án mới, kiểm tra kết nối bằng một prompt chỉ đọc, rồi chạy lần lượt 6 prompt để Copilot tạo HPC-00, HPC-10, HPC-30, HPC-50 và workflow tổng HPC-60.
+**Tóm tắt nhanh:** Copy cấu hình `.vscode/mcp.json` từ [Bài 4](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/) sang dự án mới, kiểm tra kết nối bằng một prompt chỉ đọc, rồi chạy lần lượt 6 prompt để Copilot tạo HPC-00, HPC-10, HPC-30, HPC-50 và workflow tổng HPC-60.
 
 ## Bước 1: Bật n8n MCP cho dự án mới
 
-Ở Bài 5, cấu hình MCP nằm trong thư mục dự án cũ. Mở thư mục mới trong VS Code thì Copilot không còn thấy công cụ n8n. Chỉ cần copy file cấu hình:
+Ở Bài 4, cấu hình MCP nằm trong thư mục dự án cũ. Mở thư mục mới trong VS Code thì Copilot không còn thấy công cụ n8n. Chỉ cần copy file cấu hình:
 
 ```powershell
 $new = "D:\GitHub\hoangphuc-wp-lab"
@@ -58,7 +71,7 @@ Use the configured n8n MCP Server. Read-only operations only:
 Do not create, modify, activate, delete or execute anything.
 ```
 
-Nếu Copilot liệt kê được workflow và tìm thấy hai credential từ Bài 9, bạn đã sẵn sàng.
+Nếu Copilot liệt kê được workflow và tìm thấy hai credential từ Bài 8, bạn đã sẵn sàng.
 
 ## Nguyên tắc viết prompt để Copilot làm đúng
 
@@ -197,22 +210,8 @@ Với các prompt này, bạn có một hệ thống hoàn chỉnh mà gần nh�
 
 Bạn đã từng để AI tự xây workflow chưa, kết quả có như mong đợi không? Chia sẻ trải nghiệm với mình nhé.
 
-⬅️ Bài trước: [Bài 9/11 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)  
-➡️ Bài tiếp theo: [Bài 11/11 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
-
-### Toàn bộ series 11 bài
-
-- [Bài 1/11 — Tổng quan kiến trúc hệ thống](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-1-kien-truc/)
-- [Bài 2/11 — Chuẩn bị máy Windows](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-2-chuan-bi-windows/)
-- [Bài 3/11 — Domain, GitHub Pages và Cloudflare](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-3-domain-github-pages-cloudflare/)
-- [Bài 4/11 — n8n bằng Docker và Cloudflare Tunnel](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-4-n8n-docker-cloudflare-tunnel/)
-- [Bài 5/11 — GitHub Copilot và n8n MCP](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-5-github-copilot-n8n-mcp/)
-- [Bài 6/11 — n8n và PostgreSQL](/posts/xay-dung-he-thong-tu-dong-hoa-noi-dung-voi-ai-bai-7-n8n-postgresql/)
-- [Bài 7/11 — Tổng quan dự án tự động nhập sản phẩm từ Excel lên WooCommerce bằng n8n](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-7-tong-quan.html)
-- [Bài 8/11 — Cài WordPress, WooCommerce trên Docker, lấy API key và xử lý lỗi 401](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-8-wordpress-docker-api-key.html)
-- [Bài 9/11 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)
-- **Bài 10/11 — Bật n8n MCP trong VS Code và prompt GitHub Copilot tạo n8n flow** — đang đọc
-- [Bài 11/11 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
+⬅️ Bài trước: [Bài 8/10 — Thêm key vào n8n, chuẩn bị file Excel và ảnh sản phẩm](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-9-n8n-credential-excel.html)<br>
+➡️ Bài tiếp theo: [Bài 10/10 — Chạy thử, vận hành hằng ngày và xử lý lỗi](https://congtamsoul.com/posts/tu-dong-san-pham-excel-woocommerce-bai-11-chay-thu-van-hanh.html)
 
 ### Bạn muốn triển khai cho cửa hàng hoặc doanh nghiệp của mình?
 
