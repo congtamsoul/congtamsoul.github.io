@@ -127,34 +127,12 @@
   var saved = localStorage.getItem("theme");
   if (saved) root.setAttribute("data-theme", saved);
 
-  function giscusThemeUrl(theme) {
-    return theme === "light"
-      ? "https://congtamsoul.com/assets/giscus-light.css"
-      : "https://congtamsoul.com/assets/giscus-dark.css";
-  }
-
-  function applyGiscusTheme(theme) {
-    var giscusFrame = document.querySelector(".giscus iframe");
-    if (giscusFrame) {
-      giscusFrame.contentWindow.postMessage({
-        giscus: { setConfig: { theme: giscusThemeUrl(theme) } }
-      }, "https://giscus.app");
-    }
-  }
-
-  applyGiscusTheme(root.getAttribute("data-theme") || "dark");
-  var giscusObserver = new MutationObserver(function () {
-    applyGiscusTheme(root.getAttribute("data-theme") || "dark");
-  });
-  giscusObserver.observe(document.body, { childList: true, subtree: true });
-
   var themeBtn = document.getElementById("themeToggle");
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       localStorage.setItem("theme", next);
-      applyGiscusTheme(next);
     });
   }
 
